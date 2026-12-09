@@ -22,3 +22,4 @@ export * from './study/rfiCharts';
 export * from './study/drill';
 export * from './study/srs';
 export * from './study/random';
+export * from './engine/evaluator';
