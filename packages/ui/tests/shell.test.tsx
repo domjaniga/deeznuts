@@ -9,8 +9,8 @@ describe('NAV1: app shell', () => {
     const groups = [...nav.querySelectorAll('[data-group]')].map((g) =>
       g.getAttribute('data-group'),
     );
-    expect(groups).toEqual(['Review', 'Settings']);
-    expect(screen.queryByRole('link', { name: 'Trainer' })).toBeNull();
+    expect(groups).toEqual(['Review', 'Practice', 'Settings']);
+    expect(screen.queryByRole('link', { name: 'Quiz' })).toBeNull();
   });
 
   it('opens every listed route and marks the current one', async () => {

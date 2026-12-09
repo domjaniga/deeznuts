@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { Charts } from '../pages/Charts';
 import { Home } from '../pages/Home';
 import { Notes } from '../pages/Notes';
 import { Replay } from '../pages/Replay';
 import { SessionDetail } from '../pages/SessionDetail';
 import { Sessions } from '../pages/Sessions';
 import { Settings } from '../pages/Settings';
+import { Trainer } from '../pages/Trainer';
 
 export const GROUPS = ['Review', 'Practice', 'Tools', 'Me', 'Settings'] as const;
 export type Group = (typeof GROUPS)[number];
@@ -32,5 +34,7 @@ export const appRoutes: RouteDef[] = [
   },
   { path: '/replay/:id', title: 'Replay', render: (p) => <Replay id={p['id'] ?? ''} /> },
   { path: '/notes', title: 'Notes', group: 'Review', render: () => <Notes /> },
+  { path: '/train', title: 'Warm-up', group: 'Practice', render: () => <Trainer /> },
+  { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
 ];

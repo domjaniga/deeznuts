@@ -38,6 +38,9 @@ export function Home() {
           <Link to="/sessions">Review your sessions</Link>
         </p>
       )}
+      <p>
+        <Link to="/train">Start a warm-up</Link> before you play.
+      </p>
       {lastReport && (
         <ImportReport report={lastReport} onGrantAccess={(id) => void grantAccess(id)} />
       )}

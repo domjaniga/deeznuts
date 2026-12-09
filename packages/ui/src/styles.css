@@ -357,3 +357,37 @@ ul.plain li {
     font-size: 0.75rem;
   }
 }
+
+.question {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: var(--space);
+}
+.hole .card {
+  font-size: 2rem;
+  padding: 0.3em 0.5em;
+}
+.chart {
+  max-width: 640px;
+  table-layout: fixed;
+}
+.chart td {
+  padding: 0.25rem 0;
+  text-align: center;
+  font-size: 0.7rem;
+  border: 1px solid var(--bg);
+}
+.cell.raise {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.cell.fold {
+  background: var(--line);
+  color: var(--muted);
+}
+.cell.limp {
+  background: var(--suit-d);
+  color: #fff;
+}

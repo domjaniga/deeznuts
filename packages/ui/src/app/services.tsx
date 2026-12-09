@@ -6,6 +6,10 @@ export interface Services {
   storage: Storage;
   fileSystem: FileSystem;
   capabilities: Capabilities;
+  /** Random source for drills; tests pass a seeded one. */
+  random?: () => number;
+  /** The clock; tests pass a fixed one. */
+  now?: () => Date;
 }
 
 const ServicesContext = createContext<Services | null>(null);
