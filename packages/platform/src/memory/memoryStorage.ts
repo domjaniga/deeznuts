@@ -1,4 +1,15 @@
-import type { Storage, Table } from '../storage';
+import type { Hand, Session } from '@felt/core';
+import type {
+  Flag,
+  GenericRecord,
+  HandNote,
+  HandTag,
+  SettingRecord,
+  SrsCardRecord,
+  Storage,
+  StoredFile,
+  Table,
+} from '../storage';
 import { TABLES, TABLE_NAMES } from '../storage';
 
 class MemoryTable<T> implements Table<T> {
@@ -58,23 +69,22 @@ class MemoryTable<T> implements Table<T> {
 
 /** In-memory storage: used by tests and as the reference behaviour for every adapter. */
 export class MemoryStorage implements Storage {
-  readonly sessions = this.table('sessions');
-  readonly hands = this.table('hands');
-  readonly files = this.table('files');
-  readonly notes = this.table('notes');
-  readonly tags = this.table('tags');
-  readonly flags = this.table('flags');
-  readonly srsCards = this.table('srsCards');
-  readonly settings = this.table('settings');
-  readonly spots = this.table('spots');
-  readonly solutions = this.table('solutions');
+  readonly sessions = this.table<Session>('sessions');
+  readonly hands = this.table<Hand>('hands');
+  readonly files = this.table<StoredFile>('files');
+  readonly notes = this.table<HandNote>('notes');
+  readonly tags = this.table<HandTag>('tags');
+  readonly flags = this.table<Flag>('flags');
+  readonly srsCards = this.table<SrsCardRecord>('srsCards');
+  readonly settings = this.table<SettingRecord>('settings');
+  readonly spots = this.table<GenericRecord>('spots');
+  readonly solutions = this.table<GenericRecord>('solutions');
 
   private queue: Promise<unknown> = Promise.resolve();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- one generic helper for typed fields above
-  private table(name: keyof typeof TABLES): any {
+  private table<T>(name: keyof typeof TABLES): Table<T> {
     const def = TABLES[name];
-    return new MemoryTable(def.key, def.indexes);
+    return new MemoryTable<T>(def.key, def.indexes);
   }
 
   private tables(): Record<string, MemoryTable<unknown>> {

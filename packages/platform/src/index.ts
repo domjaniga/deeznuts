@@ -8,3 +8,6 @@ export { MemoryStorage } from './memory/memoryStorage';
 export { openDexieStorage, SCHEMA_VERSIONS } from './dexie/dexieStorage';
 export * from './store/importer';
 export { MemoryFolder } from './memory/memoryFiles';
+export * from './store/settings';
+export * from './store/exportImport';
+export * from './web/webFileSystem';
