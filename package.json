@@ -1,0 +1,32 @@
+{
+  "name": "felt-lab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personal poker study app: hand review, equity, drills, solver and coaching.",
+  "type": "module",
+  "engines": {
+    "node": "\u003e=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @felt/web dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:repo": "node --test scripts/ \u0026\u0026 node scripts/check-no-fixture-data.mjs",
+    "check": "pnpm run format:check \u0026\u0026 pnpm run check:repo \u0026\u0026 turbo run lint typecheck test",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.28.0"
+}
