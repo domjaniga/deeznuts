@@ -1,0 +1,20 @@
+﻿node_modules/
+dist/
+coverage/
+.turbo/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Private poker data: never commit raw hand histories, hand logs, backups or local databases.
+# Only anonymised fixtures (tests/fixtures/anonymised) may be committed.
+*.xml
+!tests/fixtures/anonymised/**/*.xml
+hand_log_*.txt
+*.sqlite
+*.sqlite3
+*.felt-backup
+backups/
+data/
