@@ -24,3 +24,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M1.6: Fortuna adapter assembles full hands: streets, board, hero and shown cards, positions, nets in bb, tournament chips, hero detection and per-hand warnings (P1, P2, P7, P9, P12, G2, G5, G8).
 - fix: repaired mis-encoded test files; added scripts/check-encoding.mjs (BOM and mojibake check).
 - fix: a villain who shows only one card at showdown keeps it as `knownCards` instead of producing a warning (found by running the adapter on real files) (P7).
+- M1.9 (part): optional local check that parses your own hand histories (FELT_REAL_DATA_DIR) and prints per-file totals; verified on 15 real files: 1,022 hands, hero net +154 cents, equal to the PowerShell parser (P16, partial).
