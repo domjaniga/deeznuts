@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  decisionKind,
+  decisionOptions,
+  firstPlayStep,
+  heroDecisionSteps,
+  heroPlayed,
+  optionKind,
+  stateAt,
+  type Action,
+  type DecisionOption,
+  type Hand,
+} from '@felt/core';
+import type { Stakes } from '@felt/core';
+import type { HandNote, HandTag } from '@felt/platform';
+import { Link } from '../app/router';
+import { useServices } from '../app/services';
+import { useAppState } from '../app/state';
+import { useAsync } from '../app/useAsync';
+import { NotesPanel } from '../components/NotesPanel';
+import { TableView } from '../components/TableView';
+import { formatAmount, type Unit } from '../format';
+
+const VERB: Record<string, string> = {
+  fold: 'folds',
+  check: 'checks',
+  call: 'calls',
+  bet: 'bets',
+  raise: 'raises to',
+  allin: 'is all in for',
+  postSB: 'posts the small blind',
+  postBB: 'posts the big blind',
+  postAnte: 'posts the ante',
+};
+const OPTION_LABEL: Record<DecisionOption, string> = {
+  fold: 'Fold',
+  call: 'Call',
+  raise: 'Raise',
+  check: 'Check',
+  bet: 'Bet',
+};
+
+export function Replay({ id }: { id: string }) {
+  const { storage } = useServices();
+  const { settings, dataVersion } = useAppState();
+  const loaded = useAsync(async () => {
+    const hand = await storage.hands.get(id);
+    if (!hand) return undefined;
+    const session = await storage.sessions.get(hand.sessionId);
+    const siblings = (await storage.hands.where('sessionId', hand.sessionId)).sort((a, b) =>
+      a.start.localeCompare(b.start),
+    );
+    return {
+      hand,
+      session,
+      siblings,
+      note: await storage.notes.get(id),
+      tags: await storage.tags.where('handId', id),
+    };
+  }, [storage, id, dataVersion]);
+
+  if (loaded.loading && !loaded.data) return <p>Loading…</p>;
+  if (!loaded.data?.session) {
+    return (
+      <>
+        <h1>Hand not found</h1>
+        <Link to="/sessions">Back to sessions</Link>
+      </>
+    );
+  }
+  const { hand, session, siblings, note, tags } = loaded.data;
+  return (
+    <ReplayBody
+      key={hand.id}
+      hand={hand}
+      heroName={session.heroName}
+      stakes={session.stakes}
+      sessionId={session.id}
+      siblings={siblings.filter((h) => heroPlayed(h, session.heroName))}
+      unit={settings.unit}
+      note={note}
+      tags={tags}
+    />
+  );
+}
+
+function ReplayBody(props: {
+  hand: Hand;
+  heroName: string;
+  stakes: Stakes;
+  sessionId: string;
+  siblings: Hand[];
+  unit: Unit;
+  note: HandNote | undefined;
+  tags: HandTag[];
+}) {
+  const { hand, heroName, stakes, siblings } = props;
+  const { storage } = useServices();
+  const total = hand.actions.length;
+  const [step, setStep] = useState(firstPlayStep(hand));
+  const [unit, setUnit] = useState<Unit>(props.unit);
+  const [pause, setPause] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, DecisionOption>>({});
+
+  const fmt = (n: number): string => formatAmount(n, stakes, unit);
+  const decisions = useMemo(() => heroDecisionSteps(hand, heroName), [hand, heroName]);
+  const waiting = pause && decisions.includes(step) && answers[step] === undefined;
+  const state = stateAt(hand, step, heroName);
+
+  const go = (to: number): void => setStep(Math.max(0, Math.min(total, to)));
+  const next = (): void => {
+    if (!waiting) go(step + 1);
+  };
+  const prev = (): void => go(step - 1);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const t = e.target as HTMLElement | null;
+      if (t && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      if (e.key === 'ArrowRight') next();
+      else if (e.key === 'ArrowLeft') prev();
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(total);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const describe = (a: Action): string => {
+    const amount =
+      a.type === 'fold' || a.type === 'check'
+        ? ''
+        : ` ${fmt(a.type === 'allin' || a.type === 'raise' || a.type === 'bet' ? (a.toAmount ?? a.amount) : a.amount)}`;
+    const verb = VERB[a.type] ?? a.type;
+    return `${a.player} ${verb}${a.type.startsWith('post') ? ` ${fmt(a.amount)}` : amount}`;
+  };
+  const shown = pause ? hand.actions.slice(0, step) : hand.actions;
+  const idx = siblings.findIndex((h) => h.id === hand.id);
+  const prevHand = idx > 0 ? siblings[idx - 1] : undefined;
+  const nextHand = idx >= 0 ? siblings[idx + 1] : undefined;
+  const decisionAction = hand.actions[step];
+  const answer = answers[step];
+
+  return (
+    <>
+      <h1>Replay</h1>
+      <p>
+        <Link to={`/sessions/${encodeURIComponent(props.sessionId)}`}>Back to session</Link>
+        {prevHand && (
+          <>
+            {' '}
+            · <Link to={`/replay/${encodeURIComponent(prevHand.id)}`}>Previous hand</Link>
+          </>
+        )}
+        {nextHand && (
+          <>
+            {' '}
+            · <Link to={`/replay/${encodeURIComponent(nextHand.id)}`}>Next hand</Link>
+          </>
+        )}
+      </p>
+      <TableView state={state} fmt={fmt} />
+      <div className="controls">
+        <button type="button" onClick={() => go(0)}>
+          Start
+        </button>
+        <button type="button" onClick={prev} disabled={step === 0}>
+          Previous
+        </button>
+        <span data-testid="step">
+          Step {step} of {total}
+        </span>
+        <button type="button" onClick={next} disabled={step >= total || waiting}>
+          Next
+        </button>
+        <button type="button" onClick={() => go(total)}>
+          End
+        </button>
+        <button type="button" onClick={() => setUnit(unit === 'bb' ? 'money' : 'bb')}>
+          {unit === 'bb' ? 'Show in money' : 'Show in big blinds'}
+        </button>
+        <label>
+          <input type="checkbox" checked={pause} onChange={(e) => setPause(e.target.checked)} />{' '}
+          Pause before my decisions
+        </label>
+      </div>
+      {waiting && decisionAction && (
+        <div role="group" aria-label="Your decision" className="dialog">
+          <p>{state.street} — what would you do?</p>
+          {decisionOptions(hand, step, heroName).map((o) => (
+            <button key={o} type="button" onClick={() => setAnswers({ ...answers, [step]: o })}>
+              {OPTION_LABEL[o]}
+            </button>
+          ))}
+        </div>
+      )}
+      {pause && decisionAction && answer && decisionAction.player === heroName && (
+        <p role="status">
+          In the game you {describe(decisionAction).replace(`${heroName} `, '')}.{' '}
+          {optionKind(answer) === decisionKind(decisionAction)
+            ? 'Same type of action as yours.'
+            : 'You chose differently.'}
+        </p>
+      )}
+      <ol className="log" aria-label="Actions">
+        {shown.map((a, i) => (
+          <li
+            key={i}
+            aria-current={i === step - 1 ? 'step' : undefined}
+            className={i >= step ? 'future' : ''}
+          >
+            <button type="button" onClick={() => go(i + 1)}>
+              {a.street} · {describe(a)}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <NotesPanel
+        storage={storage}
+        handId={hand.id}
+        initialNote={props.note}
+        initialTags={props.tags}
+      />
+    </>
+  );
+}

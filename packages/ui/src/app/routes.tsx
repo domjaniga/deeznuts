@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Home } from '../pages/Home';
+import { Notes } from '../pages/Notes';
+import { Replay } from '../pages/Replay';
 import { SessionDetail } from '../pages/SessionDetail';
 import { Sessions } from '../pages/Sessions';
 import { Settings } from '../pages/Settings';
@@ -23,6 +25,12 @@ export interface RouteDef {
 export const appRoutes: RouteDef[] = [
   { path: '/', title: 'Home', group: 'Review', render: () => <Home /> },
   { path: '/sessions', title: 'Sessions', group: 'Review', render: () => <Sessions /> },
-  { path: '/sessions/:id', title: 'Session', render: (p) => <SessionDetail id={p['id'] ?? ''} /> },
+  {
+    path: '/sessions/:id',
+    title: 'Session',
+    render: (p) => <SessionDetail id={p['id'] ?? ''} replayRoute />,
+  },
+  { path: '/replay/:id', title: 'Replay', render: (p) => <Replay id={p['id'] ?? ''} /> },
+  { path: '/notes', title: 'Notes', group: 'Review', render: () => <Notes /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
 ];

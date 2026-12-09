@@ -24,19 +24,19 @@ Do not edit a line while the runner is going. To skip a task, tick it by hand; t
 - [x] M1.9
 - [x] M1.10
 - [x] M1.11
-- [ ] M2.0
-- [ ] M2.1
-- [ ] M2.2
-- [ ] M2.3
-- [ ] M2.4
-- [ ] M2.5
-- [ ] M2.6
-- [ ] M3.1
-- [ ] M3.2
-- [ ] M3.3
-- [ ] M3.4
-- [ ] M3.5
-- [ ] M3.6
+- [x] M2.0
+- [x] M2.1
+- [x] M2.2
+- [x] M2.3
+- [x] M2.4
+- [x] M2.5
+- [x] M2.6
+- [x] M3.1
+- [x] M3.2
+- [x] M3.3
+- [x] M3.4
+- [x] M3.5
+- [x] M3.6
 - [ ] M5.1
 - [ ] M4.1
 - [ ] M4.2

@@ -44,3 +44,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M2.4: import report component (I10).
 - M2.6 (UI): Sessions list with filters and totals, Session detail with cumulative bb graph, hour chart and sortable, filterable hands table (I13). The web app now runs on IndexedDB (Dexie) and the File System Access API.
 - M3.1: pure replay engine stateAt(hand, step): stacks, pot, bets in front, board by street, folded players, cards shown only at the end; decision helpers for the pause mode. Property test over every fixture hand: final stack = start + net (R1, R2, R5, R9).
+- M3.2-M3.6: replayer page (table, board, seats, step/keyboard controls, action log with jump, bb/money toggle, pause-before-my-decision mode, previous/next hand), four-colour cards (R10), notes, tags and star per hand with a searchable Notes page (R3, R4, R6, R7).
