@@ -19,3 +19,15 @@ export function parseFortunaCards(text: string): Card[] | undefined {
   if (tokens.length > 0 && tokens.every((t) => t === 'X')) return undefined;
   return tokens.map(parseFortunaCard);
 }
+
+/**
+ * Like parseFortunaCards, but a hidden card ("X") becomes undefined at its position, so a player
+ * who shows only one card at showdown ("X S8") keeps what is known.
+ */
+export function parseFortunaCardsPartial(text: string): (Card | undefined)[] {
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => (token === 'X' ? undefined : parseFortunaCard(token)));
+}

@@ -267,3 +267,21 @@ describe('G5: tournaments use chips, not cents', () => {
     expect(r.hands[0]?.heroNetBB).toBeCloseTo(3);
   });
 });
+
+describe('P7b: a villain shows only one card', () => {
+  it('keeps it as a known card, with no warning and no complete hand', () => {
+    const g = gameXml({
+      code: '7000008',
+      players: [
+        { name: 'Hero', seat: 1, dealer: true, bet: '€0.10', win: '€0' },
+        { name: 'Villain', seat: 4, bet: '€0.10', win: '€0.20' },
+      ],
+      rounds: [round(1, pocket('Hero', 'HA SK'), pocket('Villain', 'X S8'))],
+    });
+    const r = parse(sessionXml({ games: [g] }));
+    const v = r.hands[0]!.players.find((p) => p.name === 'Villain')!;
+    expect(v.cards).toBeUndefined();
+    expect(v.knownCards?.map(cardToString)).toEqual(['8s']);
+    expect(r.warnings).toHaveLength(0);
+  });
+});

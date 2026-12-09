@@ -16,7 +16,7 @@ import { computeNets } from '../../net';
 import { parseChips, parseMoney, toBB } from '../../money';
 import { assignPositions } from '../../positions';
 import { convertRounds } from './actions';
-import { parseFortunaCards } from './cards';
+import { parseFortunaCards, parseFortunaCardsPartial } from './cards';
 import { readFortunaXml, type RawGame, type RawSession } from './xml';
 
 const SITE = 'fortuna';
@@ -78,12 +78,12 @@ function buildHand(
 ): { hand: Hand; warnings: string[] } {
   const warnings: string[] = [];
 
-  const holeCards = new Map<string, Card[] | undefined>();
+  const holeCards = new Map<string, (Card | undefined)[]>();
   for (const round of game.rounds) {
     for (const item of round.items) {
       if (item.kind === 'cards' && item.type === 'Pocket' && item.player !== undefined) {
         try {
-          holeCards.set(item.player, parseFortunaCards(item.text));
+          holeCards.set(item.player, parseFortunaCardsPartial(item.text));
         } catch (e) {
           warnings.push(`Hole cards of a player unreadable: ${(e as Error).message}`);
         }
@@ -118,14 +118,17 @@ function buildHand(
   }
 
   const players: Player[] = game.players.map((p) => {
-    const cards = holeCards.get(p.name);
+    const listed = holeCards.get(p.name) ?? [];
+    const known = listed.filter((c): c is Card => c !== undefined);
+    const complete = listed.length > 0 && known.length === listed.length;
     const position = positions?.get(p.seat);
     return {
       name: p.name,
       seat: p.seat,
       ...(position !== undefined ? { position } : {}),
       startStack: startStacks.get(p.name) ?? 0,
-      ...(cards !== undefined ? { cards } : {}),
+      ...(complete ? { cards: known } : {}),
+      ...(!complete && known.length > 0 ? { knownCards: known } : {}),
       bet: ctx.parseAmount(p.bet),
       win: ctx.parseAmount(p.win),
       rake: p.rake !== undefined ? ctx.parseAmount(p.rake) : 0,
