@@ -35,3 +35,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - fix: run-queue.ps1 no longer uses `--max-turns` (not listed by the real `claude --help`); added a sign-in preflight and a per-task wall-clock timeout.
 - M2.0: @felt/platform interfaces (Storage, files, secrets, notifications, AI transport, backup, capabilities), memory adapter, shared parity suite (PL3), capability checks (PL4). Decision 0003.
 - M2.1: Dexie (IndexedDB) storage adapter with versioned schema; passes the same parity suite as memory; v1 to v2 upgrade keeps all data (I12).
+- M2.2: importer (all folders, adapter by detect, 2-minute in-use rule, one transaction per file, dedupe by hand key, tournament marking, folder-access report, optional auto-rescan). Tests I1-I7, I10, I11, G7, G8.
