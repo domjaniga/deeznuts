@@ -87,7 +87,8 @@ describe('replayer page', () => {
     const { storage } = await setup({ imported: true });
     const hand = await richHand(storage);
     await open(hand);
-    expect(screen.getByTestId(`seat-${HERO}`).textContent).toMatch(/bb/);
+    expect(screen.getByTestId(`seat-${HERO}`).textContent).toMatch(/\d+\.\d bb/);
+    expect(screen.getByTestId('pot').textContent).toMatch(/Pot \d+\.\d bb/);
     await user.click(screen.getByRole('button', { name: 'Show in money' }));
     await waitFor(() => expect(screen.getByTestId(`seat-${HERO}`).textContent).toMatch(/[€$]/));
     expect(screen.getByTestId(`seat-${HERO}`).textContent).not.toMatch(/ bb/);

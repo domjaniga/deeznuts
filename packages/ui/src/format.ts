@@ -18,7 +18,7 @@ export function stakesLabel(stakes: Stakes): string {
 
 /** An amount (stack, bet, pot) as big blinds or money, without a sign. */
 export function formatAmount(units: number, stakes: Stakes, unit: Unit): string {
-  if (unit === 'bb') return ` bb`;
+  if (unit === 'bb') return `${(units / stakes.bb).toFixed(1)} bb`;
   if (stakes.unit === 'chips') return String(units);
   return formatMoney(units, symbolOf(stakes));
 }
