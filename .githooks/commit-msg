@@ -1,0 +1,13 @@
+#!/bin/sh
+# Commit message must start with a plan task ID (M1.4:, MD.1:, M21.x:) or a type (docs:, chore:, fix:, test:, refactor:, perf:).
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+case "$first_line" in
+  Merge\ *|Revert\ *|fixup!*|squash!*) exit 0 ;;
+esac
+if echo "$first_line" | grep -Eq '^(M[0-9]+(\.[0-9a-z]+)?|MD\.[0-9]+|M21\.[xy])(, ?M[0-9]+(\.[0-9a-z]+)?)*: .{3,}$|^(docs|chore|fix|test|refactor|perf)(\([a-z0-9-]+\))?: .{3,}$'; then
+  exit 0
+fi
+echo "commit-msg: first line must look like 'M1.4: summary' or 'docs: summary' (types: docs chore fix test refactor perf)." >&2
+echo "got: $first_line" >&2
+exit 1

@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git switch:*)",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm run check:*)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm run test:*)",
+      "Bash(pnpm run lint:*)",
+      "Bash(pnpm run typecheck:*)",
+      "Bash(pnpm run format:*)",
+      "Bash(pnpm build:*)",
+      "Bash(pnpm --filter:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)",
+      "PowerShell(git add:*)",
+      "PowerShell(git commit:*)",
+      "PowerShell(pnpm run check:*)",
+      "PowerShell(pnpm test:*)",
+      "PowerShell(pnpm --filter:*)"
+    ],
+    "deny": ["Bash(git push:*)", "PowerShell(git push:*)"]
+  }
+}

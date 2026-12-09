@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the full check before every commit (plan section 9.1). Skip is not allowed (no --no-verify).
+echo "pre-commit: pnpm run check"
+pnpm run check || { echo "pre-commit: checks failed, commit aborted." >&2; exit 1; }
