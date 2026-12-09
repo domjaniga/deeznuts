@@ -34,3 +34,5 @@ export * from './analysis/potOdds';
 export * from './analysis/villainRange';
 export * from './analysis/review';
 export * from './analysis/sessionReport';
+export * from './analysis/stats';
+export * from './analysis/statBands';
