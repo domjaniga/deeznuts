@@ -9,7 +9,7 @@ describe('NAV1: app shell', () => {
     const groups = [...nav.querySelectorAll('[data-group]')].map((g) =>
       g.getAttribute('data-group'),
     );
-    expect(groups).toEqual(['Review', 'Practice', 'Settings']);
+    expect(groups).toEqual(['Review', 'Practice', 'Tools', 'Settings']);
     expect(screen.queryByRole('link', { name: 'Quiz' })).toBeNull();
   });
 
