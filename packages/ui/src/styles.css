@@ -529,3 +529,12 @@ ul.plain li {
 .review-list li {
   margin: 0.4rem 0;
 }
+
+.graph-figure {
+  margin: 0;
+}
+.graph-line.adjusted {
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  adjustCurve,
   cardToString,
   cumulativeBB,
   filterHands,
@@ -14,8 +15,10 @@ import { Link } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
 import { useAsync } from '../app/useAsync';
+import { useAllInLuck } from '../app/useAllInLuck';
 import { useSessionReport } from '../app/useSessionReport';
 import { HourChart } from '../components/HourChart';
+import { AllInLuckSummary } from '../components/AllInPanels';
 import { ResultsGraph } from '../components/ResultsGraph';
 import { SessionRating } from '../components/SessionRating';
 import { formatDuration, formatResult, signed, stakesLabel } from '../format';
@@ -45,6 +48,7 @@ export function SessionDetail({ id, replayRoute }: { id: string; replayRoute?: b
 
   const { session, hands } = loaded.data ?? { session: undefined, hands: [] as Hand[] };
   const rating = useSessionReport(session, hands, dataVersion);
+  const luck = useAllInLuck(session, hands, dataVersion);
   const report = rating.report;
   const view = useMemo(() => {
     if (!session) return undefined;
@@ -85,7 +89,18 @@ export function SessionDetail({ id, replayRoute }: { id: string; replayRoute?: b
         {formatResult(summary.netUnits, summary.netBB, session.stakes, settings.unit)} (
         {signed(summary.bbPer100, 1)} bb/100) · {formatDuration(summary.durationSec)}
       </p>
-      <ResultsGraph points={view.curve} />
+      <ResultsGraph
+        points={view.curve}
+        adjusted={
+          luck.finished && Object.keys(luck.byHand).length > 0
+            ? adjustCurve(
+                view.curve,
+                Object.fromEntries(Object.entries(luck.byHand).map(([id, r]) => [id, r.luckBB])),
+              )
+            : undefined
+        }
+      />
+      <AllInLuckSummary luck={luck} />
       <HourChart buckets={view.hours} />
       <SessionRating rating={rating} />
       {replayRoute && report && report.handsToReview.length > 0 && (

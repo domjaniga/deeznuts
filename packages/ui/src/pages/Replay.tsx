@@ -15,13 +15,14 @@ import {
   type DecisionOption,
   type Hand,
 } from '@felt/core';
-import type { Stakes } from '@felt/core';
+import { allinEV, mulberry32, type AllInEV, type Stakes } from '@felt/core';
 import type { Flag, HandNote, HandTag } from '@felt/platform';
 import { Link, currentPath } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
 import { useAsync } from '../app/useAsync';
 import { NotesPanel } from '../components/NotesPanel';
+import { AllInPanel } from '../components/AllInPanels';
 import { DecisionPanel, ReviewSection, VerdictBadge } from '../components/ReviewPanels';
 import { TableView } from '../components/TableView';
 import { formatAmount, type Unit } from '../format';
@@ -131,6 +132,10 @@ function ReplayBody(props: {
       }).toString()
     : '';
 
+  const allIn = useAsync<AllInEV | undefined>(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    return allinEV(hand, heroName, stakes.bb, { rng: mulberry32(1) });
+  }, [hand, heroName, stakes.bb]);
   const reviews = useAsync<DecisionReview[]>(async () => {
     await new Promise((r) => setTimeout(r, 0));
     return reviewHand(hand, heroName, stakes.bb, random ? { rng: random } : {});
@@ -293,6 +298,7 @@ function ReplayBody(props: {
             : 'You chose differently.'}
         </p>
       )}
+      {allIn.data && <AllInPanel ev={allIn.data} />}
       <ol className="log" aria-label="Actions">
         {shown.map((a, i) => (
           <li
