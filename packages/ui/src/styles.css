@@ -1,0 +1,229 @@
+:root {
+  --bg: #fafaf7;
+  --fg: #1d2420;
+  --muted: #5d6a63;
+  --line: #d9ddd5;
+  --accent: #1f6b4a;
+  --up: #1c7a3d;
+  --down: #b3261e;
+  --panel: #ffffff;
+  --radius: 6px;
+  --space: 0.75rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181a;
+    --fg: #e6ebe7;
+    --muted: #9aa8a0;
+    --line: #2d3532;
+    --accent: #5fcf9a;
+    --up: #62d58b;
+    --down: #ff8a80;
+    --panel: #1b2124;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+a {
+  color: var(--accent);
+}
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+.sidebar {
+  border-right: 1px solid var(--line);
+  padding: var(--space);
+  background: var(--panel);
+}
+.brand {
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+.nav-heading {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+.nav-group a {
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--fg);
+}
+.nav-group a:hover,
+.nav-group a:focus-visible {
+  background: var(--line);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.nav-group a[aria-current='page'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.content {
+  padding: 1.25rem 1.5rem;
+  max-width: 1100px;
+}
+h1 {
+  margin-top: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--panel);
+  margin: var(--space) 0;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+button.danger {
+  border-color: var(--down);
+  color: var(--down);
+}
+.filters {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: var(--space) 0;
+}
+.notice,
+.dialog {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  padding: var(--space);
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.lead {
+  color: var(--muted);
+}
+.graph {
+  width: 100%;
+  max-width: 640px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.graph-zero {
+  stroke: var(--line);
+}
+.graph-line.up {
+  stroke: var(--up);
+  stroke-width: 2;
+}
+.graph-line.down {
+  stroke: var(--down);
+  stroke-width: 2;
+}
+.graph-label {
+  fill: var(--fg);
+  font-size: 12px;
+}
+.bar {
+  display: inline-block;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+.bar.up {
+  background: var(--up);
+}
+.bar.down {
+  background: var(--down);
+}
+section {
+  margin-bottom: 1.5rem;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--space);
+}
+@media (max-width: 640px) {
+  .shell {
+    grid-template-columns: 1fr;
+    padding-bottom: 3.5rem;
+  }
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    gap: var(--space);
+    overflow-x: auto;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    padding: 0.25rem var(--space);
+  }
+  .brand,
+  .nav-heading {
+    display: none;
+  }
+  .nav-group {
+    flex-direction: row;
+    margin: 0;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}

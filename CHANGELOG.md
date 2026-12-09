@@ -39,3 +39,7 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M2.3: settings store (hero nicknames, auto-rescan, units, mode) and web folder access that remembers folders and re-asks permission (I6, G8).
 - M2.5: export/import/delete-all of every table, optional anonymised export (I8).
 - M2.6 (logic): session summary (hands dealt, net, bb/100), cumulative bb curve, time-of-day buckets, hand sorting and filtering, checked against the golden totals (I13).
+- M2.8: app shell (grouped sidebar, bottom bar on phones, hash router; pages that do not exist are not listed) (NAV1).
+- M2.3 (UI): Settings page: folders, hero nicknames, units, mode, auto-rescan, export/import/delete.
+- M2.4: import report component (I10).
+- M2.6 (UI): Sessions list with filters and totals, Session detail with cumulative bb graph, hour chart and sortable, filterable hands table (I13). The web app now runs on IndexedDB (Dexie) and the File System Access API.

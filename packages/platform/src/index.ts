@@ -11,3 +11,4 @@ export { MemoryFolder } from './memory/memoryFiles';
 export * from './store/settings';
 export * from './store/exportImport';
 export * from './web/webFileSystem';
+export { MemoryFileSystem } from './memory/memoryFileSystem';

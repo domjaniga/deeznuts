@@ -1,0 +1,42 @@
+import { Link, matchPath, usePath } from './router';
+import { GROUPS, type RouteDef } from './routes';
+
+export function Shell({ routes }: { routes: readonly RouteDef[] }) {
+  const path = usePath();
+  const match = routes
+    .map((r) => ({ route: r, params: matchPath(r.path, path) }))
+    .find((m) => m.params !== null);
+  const groups = GROUPS.map((g) => ({
+    name: g,
+    routes: routes.filter((r) => r.group === g),
+  })).filter((g) => g.routes.length > 0);
+  return (
+    <div className="shell">
+      <nav aria-label="Main" className="sidebar">
+        <div className="brand">Felt Lab</div>
+        {groups.map((g) => (
+          <div key={g.name} data-group={g.name} className="nav-group">
+            <div className="nav-heading">{g.name}</div>
+            {g.routes.map((r) => (
+              <Link key={r.path} to={r.path} aria-current={match?.route === r ? 'page' : undefined}>
+                {r.title}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <main className="content">
+        {match?.params ? (
+          match.route.render(match.params)
+        ) : (
+          <>
+            <h1>Page not found</h1>
+            <p>
+              <Link to="/">Go to the home page</Link>
+            </p>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
