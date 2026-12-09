@@ -12,7 +12,8 @@
 .PARAMETER MaxTasks        Most tasks to run in this invocation (default 3).
 .PARAMETER BudgetPerTask   Spending limit per task in USD, passed to claude (default 3.0).
 .PARAMETER DryRun          Print the task and the command, run nothing, change nothing.
-.PARAMETER AllowMain       Allow running while main or master is checked out (refused by default).
+.PARAMETER TimeoutMinutes  Wall-clock limit per task; a session still running then is killed (default 45).
+.PARAMETER AllowMain      Allow running while main or master is checked out (refused by default).
 #>
 [CmdletBinding()]
 param(
@@ -20,6 +21,7 @@ param(
     [double]$BudgetPerTask = 3.0,
     [switch]$DryRun,
     [switch]$AllowMain,
+    [double]$TimeoutMinutes = 45,
     [string]$QueueFile,
     [string]$LogDir,
     [string]$ClaudeExe = 'claude'
@@ -75,6 +77,9 @@ $help = (& $claudePath --help | Out-String)
 $missingFlags = @(Test-ClaudeFlags -HelpText $help)
 if ($missingFlags.Count -gt 0) { Stop-Queue -TaskId '(start)' -Reason "This claude version does not list: $($missingFlags -join ', '). Update Claude Code or adjust queue-lib.ps1." }
 
+$status = (& $claudePath auth status | Out-String)
+if (-not (Test-ClaudeSignedIn -StatusText $status)) { Stop-Queue -TaskId '(start)' -Reason 'claude is not signed in. Run: claude auth login (or set ANTHROPIC_API_KEY), then try again.' }
+
 $branch = (Get-Git @('rev-parse', '--abbrev-ref', 'HEAD') | Select-Object -First 1).Trim()
 if (($branch -eq 'main' -or $branch -eq 'master') -and -not $AllowMain) {
     Stop-Queue -TaskId '(start)' -Reason "Branch is '$branch'. Check out a work branch first (unattended commits should never land on main)."
@@ -99,12 +104,16 @@ for ($i = 1; $i -le $MaxTasks; $i++) {
     Write-Host ("[{0}/{1}] {2}: starting at {3}" -f $i, $MaxTasks, $task, (Get-Date -Format 'HH:mm:ss'))
     $proc = Start-Process -FilePath $claudePath -ArgumentList $cliArgs -WorkingDirectory $repo `
         -RedirectStandardInput $promptFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile `
-        -NoNewWindow -Wait -PassThru
+        -NoNewWindow -PassThru
+    $null = $proc.Handle   # keep the handle so ExitCode is readable after WaitForExit
+    $finished = $proc.WaitForExit([int]($TimeoutMinutes * 60000))
+    if (-not $finished) { & taskkill /PID $proc.Id /T /F | Out-Null; $proc.WaitForExit(10000) | Out-Null }
     $combined = [IO.File]::ReadAllText($outFile, $utf8) + "`r`n--- stderr ---`r`n" + [IO.File]::ReadAllText($errFile, $utf8) + "`r`n--- exit code $($proc.ExitCode) ---`r`n"
     [IO.File]::WriteAllText($log, $combined, $utf8)
     Remove-Item $outFile, $errFile, $promptFile -ErrorAction SilentlyContinue
 
     # Verify what happened
+    if (-not $finished) { Stop-Queue -TaskId $task -Reason ("timed out after {0} minutes (session killed)" -f $TimeoutMinutes) -Log $log }
     if ($proc.ExitCode -ne 0) { Stop-Queue -TaskId $task -Reason "claude exited with code $($proc.ExitCode)" -Log $log }
     $branchNow = (Get-Git @('rev-parse', '--abbrev-ref', 'HEAD') | Select-Object -First 1).Trim()
     if ($branchNow -ne $branch) { Stop-Queue -TaskId $task -Reason "Branch changed from '$branch' to '$branchNow'" -Log $log }

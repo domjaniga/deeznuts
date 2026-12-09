@@ -43,7 +43,7 @@ function Set-TaskDone {
 function Get-ClaudeArgs {
     param([Parameter(Mandatory = $true)][double]$Budget)
     $b = $Budget.ToString('0.0##', [Globalization.CultureInfo]::InvariantCulture)
-    return @('-p', '--permission-mode', 'acceptEdits', '--max-turns', '60', '--max-budget-usd', $b)
+    return @('-p', '--permission-mode', 'acceptEdits', '--max-budget-usd', $b)
 }
 
 function Get-ClaudePrompt {
@@ -67,8 +67,14 @@ function Get-ClaudePrompt {
 function Test-ClaudeFlags {
     param([Parameter(Mandatory = $true)][string]$HelpText)
     $missing = @()
-    foreach ($flag in @('--print', '--permission-mode', '--max-turns', '--max-budget-usd')) {
+    foreach ($flag in @('--print', '--permission-mode', '--max-budget-usd')) {
         if ($HelpText.IndexOf($flag, [StringComparison]::Ordinal) -lt 0) { $missing += $flag }
     }
     return $missing
+}
+
+# True when `claude auth status` reports a signed-in account. Unreadable output counts as not signed in.
+function Test-ClaudeSignedIn {
+    param([Parameter(Mandatory = $true)][string]$StatusText)
+    return ($StatusText -match '"loggedIn"\s*:\s*true')
 }

@@ -65,7 +65,7 @@ test('Get-ClaudeArgs has the required flags, an invariant-culture budget and not
   const out = lines(`(Get-ClaudeArgs -Budget 2.5) -join ' '`)[0];
   assert.match(out, /-p/);
   assert.match(out, /--permission-mode acceptEdits/);
-  assert.match(out, /--max-turns 60/);
+  assert.doesNotMatch(out, /max-turns/); // not listed by claude --help, so not used
   assert.match(out, /--max-budget-usd 2\.5\b/);
   assert.doesNotMatch(out, /dangerously/);
 });
@@ -86,7 +86,7 @@ test('Get-ClaudePrompt names the task and the rules', () => {
 });
 
 test('Test-ClaudeFlags reports flags missing from the help text', () => {
-  const help = 'Options:\n  -p, --print\n  --permission-mode <mode>\n  --max-turns <n>\n';
+  const help = 'Options:\n  -p, --print\n  --permission-mode <mode>\n';
   assert.deepEqual(lines(`Test-ClaudeFlags -HelpText @'\n${help}\n'@`), ['--max-budget-usd']);
 });
 
@@ -146,7 +146,9 @@ function sandbox(mode) {
     join(root, 'claude.cmd'),
     [
       '@echo off',
-      'if "%1"=="--help" (echo --print --permission-mode --max-turns --max-budget-usd & exit /b 0)',
+      'if "%1"=="--help" (echo --print --permission-mode --max-budget-usd & exit /b 0)',
+      `if "%1"=="auth" (if "${mode}"=="loggedout" (echo {"loggedIn": false} & exit /b 0) else (echo {"loggedIn": true} & exit /b 0))`,
+      `if "${mode}"=="hang" (ping -n 60 127.0.0.1 >nul & exit /b 0)`,
       `if "${mode}"=="commit" (echo work>>work.txt & git add work.txt & git commit -q -m "M2.0: fake" & exit /b 0)`,
       `if "${mode}"=="dirty" (echo work>>work.txt & git add work.txt & git commit -q -m "M2.0: fake" & echo more>>left.txt & exit /b 0)`,
       `if "${mode}"=="fail" (echo boom & exit /b 3)`,
@@ -216,6 +218,23 @@ test('refuses to run on main, and on a dirty tree at the start', () => {
 
 test('stops with a clear message when claude lacks a required flag', () => {
   const { root } = sandbox('commit');
-  writeFileSync(join(root, 'claude.cmd'), '@echo off\r\necho --print --max-turns\r\n');
-  assert.match(runIn(root).stdout, /does not list: --permission-mode, --max-budget-usd/);
+  writeFileSync(join(root, 'claude.cmd'), '@echo off\r\necho --print --max-budget-usd\r\n');
+  assert.match(runIn(root).stdout, /does not list: --permission-mode\./);
+});
+
+test('stops with the sign-in command when claude is not logged in', () => {
+  const { root } = sandbox('loggedout');
+  const r = runIn(root);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /not signed in.*claude auth login/);
+});
+
+test('kills a session that runs past -TimeoutMinutes and stops', () => {
+  const { root } = sandbox('hang');
+  const started = Date.now();
+  const r = runIn(root, '-TimeoutMinutes', '0.05');
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /timed out after/);
+  assert.ok(Date.now() - started < 50_000, 'should not wait for the 60 s hang');
+  assert.match(readFileSync(join(root, 'docs', 'plan', 'QUEUE.md'), 'utf8'), /- \[ \] M2\.0/);
 });

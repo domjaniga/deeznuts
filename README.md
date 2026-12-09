@@ -44,6 +44,8 @@ Everything stays on your machine. Raw hand-history XML files and hand logs are g
 
 `scripts/run-queue.ps1` works through `docs/plan/QUEUE.md` one task at a time. Each task gets its own headless Claude Code session that follows CLAUDE.md (tests first, `pnpm run check` green, one commit). The script never pushes, never switches branches and never skips permission prompts, so a session can only run what `.claude/settings.json` allows; anything else makes it stop and explain.
 
+**Prerequisite.** The Claude Code CLI must be installed, on PATH (or passed with `-ClaudeExe <path>`), and signed in: run `claude auth login` once (or set `ANTHROPIC_API_KEY`). The script checks this and the needed flags before it starts anything.
+
 **Run it once by hand** (check out a work branch first, the script refuses `main`, and the working tree must be clean):
 
 ```powershell
@@ -52,7 +54,7 @@ git switch -c m2-storage
 .\scripts\run-queue.ps1 -MaxTasks 1        # one real task, watch it
 ```
 
-Defaults: `-MaxTasks 3`, `-BudgetPerTask 3.0` (USD, passed to `claude --max-budget-usd`).
+Defaults: `-MaxTasks 3`, `-BudgetPerTask 3.0` (USD, passed to `claude --max-budget-usd`), `-TimeoutMinutes 45` (a session still running then is killed and the run stops).
 
 **Read a log.** `logs\<TaskID>.log` holds everything the session printed, then its stderr and the exit code. A task that was blocked ends with the session's explanation of what blocks it. Logs are git-ignored.
 
