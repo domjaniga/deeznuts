@@ -10,5 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
   }
 }
