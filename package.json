@@ -5,7 +5,7 @@
   "description": "Personal poker study app: hand review, equity, drills, solver and coaching.",
   "type": "module",
   "engines": {
-    "node": "\u003e=22"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "pnpm --filter @felt/web dev",
@@ -15,8 +15,8 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:repo": "node --test scripts/ \u0026\u0026 node scripts/check-no-fixture-data.mjs",
-    "check": "pnpm run format:check \u0026\u0026 pnpm run check:repo \u0026\u0026 turbo run lint typecheck test",
+    "check:repo": "node --test scripts/ && node scripts/check-no-fixture-data.mjs && node scripts/check-encoding.mjs",
+    "check": "pnpm run format:check && pnpm run check:repo && turbo run lint typecheck test",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {

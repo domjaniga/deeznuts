@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AdapterRegistry, type FormatAdapter } from './adapter';
 import type { ParseResult } from '../model/types';
 
