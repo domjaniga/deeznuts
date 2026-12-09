@@ -18,3 +18,7 @@ hand_log_*.txt
 *.felt-backup
 backups/
 data/
+
+# Unattended task runner output (scripts/run-queue.ps1)
+logs/*
+!logs/.gitkeep

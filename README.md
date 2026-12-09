@@ -40,6 +40,35 @@ tests/fixtures/     anonymised sample hand histories (raw files are never commit
 
 Everything stays on your machine. Raw hand-history XML files and hand logs are git-ignored; only anonymised fixtures are committed. The optional AI coach is off by default and sends only anonymised hands you choose.
 
+## Running tasks unattended
+
+`scripts/run-queue.ps1` works through `docs/plan/QUEUE.md` one task at a time. Each task gets its own headless Claude Code session that follows CLAUDE.md (tests first, `pnpm run check` green, one commit). The script never pushes, never switches branches and never skips permission prompts, so a session can only run what `.claude/settings.json` allows; anything else makes it stop and explain.
+
+**Run it once by hand** (check out a work branch first, the script refuses `main`, and the working tree must be clean):
+
+```powershell
+git switch -c m2-storage
+.\scripts\run-queue.ps1 -DryRun            # shows the task, the command and the worst-case cost
+.\scripts\run-queue.ps1 -MaxTasks 1        # one real task, watch it
+```
+
+Defaults: `-MaxTasks 3`, `-BudgetPerTask 3.0` (USD, passed to `claude --max-budget-usd`).
+
+**Read a log.** `logs\<TaskID>.log` holds everything the session printed, then its stderr and the exit code. A task that was blocked ends with the session's explanation of what blocks it. Logs are git-ignored.
+
+**Review and merge.** Every finished task is its own commit (`M2.1: ...`) followed by `chore(queue): tick M2.1`. Review with `git log --stat main..HEAD` and `git diff main...HEAD`, run `pnpm run check` yourself, then merge the branch into `main` when the milestone's "done when" holds. If the script stops, nothing is ticked: read the log, fix or reword the task, and run it again. Untick a line in `QUEUE.md` to redo a task.
+
+**Spending cap.** The per-task limit is `-BudgetPerTask`; the worst case of one run is `MaxTasks x BudgetPerTask`. With an API key, also set a monthly spend limit in the Anthropic Console (Settings, Limits). Subscription plans have no dollar cap, only usage limits, so keep `-MaxTasks` small.
+
+**Nightly run with Task Scheduler.** Create a task with these settings:
+
+- General: run only when the user is logged on; do not store a password.
+- Trigger: daily at 02:00.
+- Action: start a program `powershell.exe`, arguments `-NoProfile -ExecutionPolicy Bypass -File "C:\path\to\hand-solver\scripts\run-queue.ps1" -MaxTasks 3 -BudgetPerTask 3.0`, start in `C:\path\to\hand-solver`.
+- Conditions: start only if the computer is on AC power; tick "Wake the computer to run this task" if you want it to run while asleep.
+- Settings: stop the task if it runs longer than 3 hours; do not start a new instance if one is already running.
+- Leave the repo on a work branch (not `main`) before you go to bed.
+
 ## Contributing / workflow
 
 See `CLAUDE.md` (tests first, one task per commit, `pnpm run check` must pass).
