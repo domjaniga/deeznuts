@@ -38,3 +38,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M2.2: importer (all folders, adapter by detect, 2-minute in-use rule, one transaction per file, dedupe by hand key, tournament marking, folder-access report, optional auto-rescan). Tests I1-I7, I10, I11, G7, G8.
 - M2.3: settings store (hero nicknames, auto-rescan, units, mode) and web folder access that remembers folders and re-asks permission (I6, G8).
 - M2.5: export/import/delete-all of every table, optional anonymised export (I8).
+- M2.6 (logic): session summary (hands dealt, net, bb/100), cumulative bb curve, time-of-day buckets, hand sorting and filtering, checked against the golden totals (I13).
