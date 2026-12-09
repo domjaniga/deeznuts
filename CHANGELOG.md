@@ -5,6 +5,7 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 ## Unreleased
 
 ### M0: project setup
+
 - docs: plan, test plan and study notes added.
 - M0.1/M0.2: pnpm monorepo (apps/web, packages/core, ui, platform, content), TypeScript strict, ESLint, Prettier, Vitest, Turborepo.
 - M0.3: package skeletons and import-boundary lint rule (PL2).
