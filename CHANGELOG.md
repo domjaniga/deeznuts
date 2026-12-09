@@ -19,3 +19,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M1.2: card primitives with strict parsing (P14).
 - M1.3: Fortuna XML reader with clear, content-free errors (P12); fast-xml-parser chosen over DOMParser (docs/decisions/0001).
 - M1.5: positions for 2-10 players with dead button and missing small blind (P9, P10, P11, G3).
+- M1.4: Fortuna actions with amount added per street, raise-to and all-in handling, unknown codes kept with a warning (P1, P3, P4, P5, P6, P15).
