@@ -43,6 +43,8 @@ export interface DecisionReview {
 export interface ReviewOptions {
   rng?: Rng;
   samples?: number;
+  /** Most boards to enumerate exactly before sampling (default 300000). */
+  maxExact?: number;
   cfg?: LeakConfig;
 }
 
@@ -210,7 +212,7 @@ export function reviewHand(
       const opts = {
         ...(options.rng ? { rng: options.rng } : {}),
         samples: options.samples ?? 20_000,
-        maxExact: 300_000,
+        maxExact: options.maxExact ?? 300_000,
       };
       eq = computeEquity([[hero[0], hero[1]]], est.combos, c.board, opts).equity;
       const real = hand.players.find((p) => p.name === est.name)?.cards;

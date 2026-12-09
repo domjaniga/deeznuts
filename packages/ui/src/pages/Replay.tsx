@@ -17,7 +17,7 @@ import {
 } from '@felt/core';
 import type { Stakes } from '@felt/core';
 import type { Flag, HandNote, HandTag } from '@felt/platform';
-import { Link } from '../app/router';
+import { Link, currentPath } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
 import { useAsync } from '../app/useAsync';
@@ -105,7 +105,12 @@ function ReplayBody(props: {
   const { hand, heroName, stakes, siblings } = props;
   const { storage, random } = useServices();
   const total = hand.actions.length;
-  const [step, setStep] = useState(firstPlayStep(hand));
+  const [step, setStep] = useState(() => {
+    const asked = Number(new URLSearchParams(currentPath().split('?')[1] ?? '').get('step'));
+    return Number.isInteger(asked) && asked > 0
+      ? Math.min(asked, hand.actions.length)
+      : firstPlayStep(hand);
+  });
   const [unit, setUnit] = useState<Unit>(props.unit);
   const [pause, setPause] = useState(false);
   const [answers, setAnswers] = useState<Record<number, DecisionOption>>({});

@@ -33,3 +33,4 @@ export * from './engine/equity';
 export * from './analysis/potOdds';
 export * from './analysis/villainRange';
 export * from './analysis/review';
+export * from './analysis/sessionReport';
