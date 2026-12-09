@@ -44,6 +44,10 @@ export interface Flag {
   message?: string;
   /** bb at risk when the leak happened; used to rank the study queue. */
   bbAtRisk?: number;
+  /** Index of the hero action in the hand the flag points at. */
+  step?: number;
+  /** Only on the per-hand marker (ruleId "_done"): the rule versions and settings the hand was last checked with. */
+  done?: Record<string, string>;
 }
 
 export interface SrsCardRecord {
