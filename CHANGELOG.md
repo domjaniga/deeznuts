@@ -33,3 +33,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M1.10: seeded synthetic hand generator (2-10 players, real betting, uncalled bets, side pots, splits, rake, cash and tournament) with property tests G4/G5 over 10,000 hands. Learned from it: the site's `win` excludes a returned uncalled bet while `bet` includes it. Not generated: antes and cashouts; tournament amount format is an assumption.
 - chore: unattended task queue (docs/plan/QUEUE.md, scripts/run-queue.ps1 with -DryRun, budget and stop checks) and README section.
 - fix: run-queue.ps1 no longer uses `--max-turns` (not listed by the real `claude --help`); added a sign-in preflight and a per-task wall-clock timeout.
+- M2.0: @felt/platform interfaces (Storage, files, secrets, notifications, AI transport, backup, capabilities), memory adapter, shared parity suite (PL3), capability checks (PL4). Decision 0003.

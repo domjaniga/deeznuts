@@ -1,2 +1,7 @@
-// @felt/platform: storage, files, secrets, notifications and AI transport interfaces (built in M2.0).
-export {};
+// @felt/platform: storage, files, secrets, notifications and AI transport interfaces (M2.0),
+// their web implementations, and the data services built on them (import, export, settings).
+export * from './storage';
+export * from './files';
+export * from './services';
+export * from './capabilities';
+export { MemoryStorage } from './memory/memoryStorage';
