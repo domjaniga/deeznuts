@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Charts } from '../pages/Charts';
+import { Equity } from '../pages/Equity';
 import { Home } from '../pages/Home';
 import { Notes } from '../pages/Notes';
 import { Replay } from '../pages/Replay';
@@ -38,5 +39,6 @@ export const appRoutes: RouteDef[] = [
   { path: '/notes', title: 'Notes', group: 'Review', render: () => <Notes /> },
   { path: '/train', title: 'Warm-up', group: 'Practice', render: () => <Trainer /> },
   { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },
+  { path: '/equity', title: 'Equity', group: 'Tools', render: () => <Equity /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
 ];

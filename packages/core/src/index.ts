@@ -28,3 +28,6 @@ export * from './analysis/context';
 export * from './analysis/leakConfig';
 export * from './analysis/leaks/rules';
 export * from './study/queue';
+export * from './engine/ranges';
+export * from './engine/equity';
+export * from './analysis/potOdds';

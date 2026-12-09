@@ -7,6 +7,8 @@ import {
   heroPlayed,
   optionKind,
   stateAt,
+  toCallAt,
+  cardToString,
   type Action,
   type DecisionOption,
   type Hand,
@@ -109,6 +111,17 @@ function ReplayBody(props: {
   const decisions = useMemo(() => heroDecisionSteps(hand, heroName), [hand, heroName]);
   const waiting = pause && decisions.includes(step) && answers[step] === undefined;
   const state = stateAt(hand, step, heroName);
+  const heroCards = state.players.find((p) => p.isHero)?.cards;
+  const trim = (n: number): string => String(Math.round(n * 100) / 100);
+  const equityLink = heroCards
+    ? '/equity?' +
+      new URLSearchParams({
+        hero: heroCards.map(cardToString).join(''),
+        board: state.board.map(cardToString).join(''),
+        pot: trim(state.pot / stakes.bb),
+        call: trim(toCallAt(hand, step, heroName) / stakes.bb),
+      }).toString()
+    : '';
 
   const go = (to: number): void => setStep(Math.max(0, Math.min(total, to)));
   const next = (): void => {
@@ -184,6 +197,7 @@ function ReplayBody(props: {
         <button type="button" onClick={() => setUnit(unit === 'bb' ? 'money' : 'bb')}>
           {unit === 'bb' ? 'Show in money' : 'Show in big blinds'}
         </button>
+        {heroCards && <Link to={equityLink}>Open in equity</Link>}
         <label>
           <input type="checkbox" checked={pause} onChange={(e) => setPause(e.target.checked)} />{' '}
           Pause before my decisions

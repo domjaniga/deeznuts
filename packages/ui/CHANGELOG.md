@@ -1,0 +1,2 @@
+- M5.2, M5.3, M5.5: range text (pairs, plus, dashes, bare ranks, exact combos, random) with card removal, equity engine (exact when small, seeded random sample otherwise) and pot odds. E1-E9 pass; note E5 settles at 34.1%, not the 33% in the plan (checked by hand).
+- M5.6, M5.7: Equity page with presets, price and verdict, and an Open in equity link in the replayer that fills in cards, board, pot and amount to call (R8). M5.4 (web worker) and M5.8 (spot type) are not done: the calculation takes well under a second without them.
