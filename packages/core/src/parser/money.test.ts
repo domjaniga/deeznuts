@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, parseMoney, toBB } from './money';
+import { formatMoney, parseChips, parseMoney, toBB } from './money';
 
 describe('P8: currency text', () => {
   it('parses a normal euro amount', () => {
@@ -7,8 +7,8 @@ describe('P8: currency text', () => {
   });
 
   it('parses the mis-decoded euro sign (UTF-8 read as Latin-1) the same way', () => {
-    expect(parseMoney('â‚¬0.25')).toBe(25);
-    expect(parseMoney('â‚¬10')).toBe(1000);
+    expect(parseMoney('\u00e2\u201a\u00ac0.25')).toBe(25);
+    expect(parseMoney('\u00e2\u201a\u00ac10')).toBe(1000);
   });
 
   it.each([
@@ -81,5 +81,18 @@ describe('formatMoney and toBB', () => {
   it('rejects a non-positive big blind', () => {
     expect(() => toBB(10, 0)).toThrow();
     expect(() => toBB(10, -2)).toThrow();
+  });
+});
+
+describe('parseChips (tournament amounts)', () => {
+  it('parses plain chip counts as whole units, never multiplied by 100', () => {
+    expect(parseChips('1500')).toBe(1500);
+    expect(parseChips('10,000')).toBe(10000);
+    expect(parseChips('0')).toBe(0);
+    expect(parseChips(' 250 ')).toBe(250);
+  });
+
+  it.each(['', 'abc', '-'])('rejects non-numeric text %j', (bad) => {
+    expect(() => parseChips(bad)).toThrow(/invalid chips/i);
   });
 });

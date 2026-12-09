@@ -4,9 +4,9 @@
  */
 
 /**
- * Parse text like "€0.25", "$1.5", "-€0.50" or the mis-decoded "â‚¬0.25" into integer cents.
+ * Parse text like "€0.25", "$1.5", "-€0.50" or the mis-decoded "\u00e2\u201a\u00ac0.25" into integer cents.
  * Everything except digits, the dot and a leading minus is ignored, which also makes it immune to
- * the euro sign arriving as `â‚¬` when a UTF-8 file is read as Latin-1.
+ * the euro sign arriving as `\u00e2\u201a\u00ac` when a UTF-8 file is read as Latin-1.
  */
 export function parseMoney(text: string): number {
   const negative = /^\s*-/.test(text) || /^\s*[^\d.\s-]*-/.test(text);
@@ -34,4 +34,16 @@ export function formatMoney(cents: number, symbol = '€'): string {
 export function toBB(amount: number, bigBlind: number): number {
   if (!(bigBlind > 0)) throw new Error(`Big blind must be positive, got ${bigBlind}`);
   return amount / bigBlind;
+}
+
+/**
+ * Parse a tournament chip amount such as "1500" or "10,000" into whole chips.
+ * Chips are never scaled by 100 (unlike cash amounts, which are cents).
+ */
+export function parseChips(text: string): number {
+  const cleaned = text.replace(/[^\d.]/g, '');
+  if (cleaned === '' || cleaned === '.' || !/^\d*\.?\d*$/.test(cleaned)) {
+    throw new Error(`Invalid chips text: ${JSON.stringify(text)}`);
+  }
+  return Math.round(Number(cleaned));
 }
