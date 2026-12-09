@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @felt/core: pure poker logic (parser, engine, analysis, solver, ...).
  * No UI, no platform APIs (enforced by lint, test PL2).
  */
@@ -9,3 +9,4 @@ export * from './model/ids';
 export type * from './model/types';
 export * from './parser/adapter';
 export * from './parser/money';
+export * from './parser/positions';

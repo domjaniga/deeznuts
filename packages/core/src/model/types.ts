@@ -7,7 +7,7 @@ export type Street = 'PRE' | 'FLOP' | 'TURN' | 'RIVER';
 export type Unit = 'cents' | 'chips';
 
 /** Position names for 2-10 players (plan section 5 / test G3). */
-export type Position = 'BTN' | 'SB' | 'BB' | 'UTG' | 'UTG+1' | 'UTG+2' | 'LJ' | 'HJ' | 'CO';
+export type Position = 'BTN' | 'SB' | 'BB' | 'UTG' | 'UTG+1' | 'UTG+2' | 'MP' | 'LJ' | 'HJ' | 'CO';
 
 export interface Stakes {
   readonly sb: number;
