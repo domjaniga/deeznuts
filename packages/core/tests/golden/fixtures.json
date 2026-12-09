@@ -1,0 +1,39 @@
+{
+  "_comment": "Expected totals per anonymised fixture, taken from the independent PowerShell parser and the hand logs (not from this parser). heroNet is in cents.",
+  "fixture-1.xml": {
+    "stakesBB": 2,
+    "hands": 15,
+    "heroDealt": 14,
+    "heroNet": -12,
+    "cashoutHands": 0
+  },
+  "fixture-2.xml": {
+    "stakesBB": 4,
+    "hands": 36,
+    "heroDealt": 35,
+    "heroNet": 255,
+    "cashoutHands": 0
+  },
+  "fixture-3.xml": {
+    "stakesBB": 4,
+    "hands": 1,
+    "heroDealt": 0,
+    "heroNet": 0,
+    "cashoutHands": 0,
+    "heroWarning": true
+  },
+  "fixture-4.xml": {
+    "stakesBB": 4,
+    "hands": 110,
+    "heroDealt": 102,
+    "heroNet": -808,
+    "cashoutHands": 1
+  },
+  "fixture-5.xml": {
+    "stakesBB": 4,
+    "hands": 26,
+    "heroDealt": 23,
+    "heroNet": -43,
+    "cashoutHands": 0
+  }
+}

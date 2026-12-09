@@ -4,5 +4,11 @@
     "lib": ["ES2022"],
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../../src/**/*.ts", "../helpers/**/*.ts"]
+  "include": [
+    "./**/*.ts",
+    "../../src/**/*.ts",
+    "../helpers/**/*.ts",
+    "../golden/**/*.ts",
+    "../generator/**/*.ts"
+  ]
 }

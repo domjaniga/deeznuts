@@ -27,3 +27,5 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - M1.9 (part): optional local check that parses your own hand histories (FELT_REAL_DATA_DIR) and prints per-file totals; verified on 15 real files: 1,022 hands, hero net +154 cents, equal to the PowerShell parser (P16, partial).
 - M1.8: per-hand invariant checks (chip conservation, one button, blind posters, duplicate cards, board length, stack limits) attached to each hand as warnings (test plan 1.4).
 - fix: nets now treat dead blinds as dead money and recognise all-in cashouts; found by the invariants on real hands, see docs/decisions/0002 (N7, N8).
+- M0.4: scripts/anonymise.mjs and five anonymised fixtures (no names, table names or ids; amounts, cards and structure kept).
+- M1.9 (part): golden totals per fixture taken from the independent PowerShell parser; heroPlayed() so sitting-out hands do not count for the hero.

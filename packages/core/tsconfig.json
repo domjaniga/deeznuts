@@ -4,5 +4,5 @@
     "types": []
   },
   "include": ["src", "tests"],
-  "exclude": ["tests/local"]
+  "exclude": ["tests/local", "tests/golden", "tests/generator"]
 }

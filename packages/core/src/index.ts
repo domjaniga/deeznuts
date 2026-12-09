@@ -12,3 +12,4 @@ export * from './parser/money';
 export * from './parser/positions';
 export * from './parser/net';
 export { fortunaAdapter } from './parser/formats/fortuna';
+export * from './model/hero';
