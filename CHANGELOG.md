@@ -34,3 +34,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - chore: unattended task queue (docs/plan/QUEUE.md, scripts/run-queue.ps1 with -DryRun, budget and stop checks) and README section.
 - fix: run-queue.ps1 no longer uses `--max-turns` (not listed by the real `claude --help`); added a sign-in preflight and a per-task wall-clock timeout.
 - M2.0: @felt/platform interfaces (Storage, files, secrets, notifications, AI transport, backup, capabilities), memory adapter, shared parity suite (PL3), capability checks (PL4). Decision 0003.
+- M2.1: Dexie (IndexedDB) storage adapter with versioned schema; passes the same parity suite as memory; v1 to v2 upgrade keeps all data (I12).

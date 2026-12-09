@@ -5,3 +5,4 @@ export * from './files';
 export * from './services';
 export * from './capabilities';
 export { MemoryStorage } from './memory/memoryStorage';
+export { openDexieStorage, SCHEMA_VERSIONS } from './dexie/dexieStorage';
