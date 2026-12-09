@@ -138,7 +138,7 @@ function buildHand(
       ...(position !== undefined ? { position } : {}),
       startStack: startStacks.get(p.name) ?? 0,
       ...(complete ? { cards: known } : {}),
-      ...(!complete && known.length > 0 ? { knownCards: known } : {}),
+      ...(!complete && known.length > 0 ? { knownCards: listed } : {}),
       bet: ctx.parseAmount(p.bet),
       win: ctx.parseAmount(p.win),
       rake: p.rake !== undefined ? ctx.parseAmount(p.rake) : 0,

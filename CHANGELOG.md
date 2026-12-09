@@ -29,3 +29,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 - fix: nets now treat dead blinds as dead money and recognise all-in cashouts; found by the invariants on real hands, see docs/decisions/0002 (N7, N8).
 - M0.4: scripts/anonymise.mjs and five anonymised fixtures (no names, table names or ids; amounts, cards and structure kept).
 - M1.9 (part): golden totals per fixture taken from the independent PowerShell parser; heroPlayed() so sitting-out hands do not count for the hero.
+- M1.9: hand-text log (formatHandText) in the format of the PowerShell logs and scripts/parse.ts CLI; local P16 diff reproduces all 938 logged hands exactly. Partially shown cards now keep their slot (`knownCards` has undefined for a hidden card) and show as ?? in the text log.

@@ -44,7 +44,9 @@ export function validateHand(hand: Hand): string[] {
   const duplicates = new Set<string>();
   const all = [
     ...hand.board,
-    ...hand.players.flatMap((p) => [...(p.cards ?? []), ...(p.knownCards ?? [])]),
+    ...hand.players
+      .flatMap((p) => [...(p.cards ?? []), ...(p.knownCards ?? [])])
+      .filter((c) => c !== undefined),
   ];
   for (const card of all) {
     const text = cardToString(card);

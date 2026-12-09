@@ -66,8 +66,8 @@ export interface Player {
   readonly startStack: number;
   /** Complete known hole cards; undefined when hidden (never "XX"). */
   readonly cards?: readonly Card[];
-  /** Only some hole cards are known (a player showed one card): the shown ones. */
-  readonly knownCards?: readonly Card[];
+  /** Only some hole cards are known (a player showed one card): one entry per hole card, undefined where hidden. */
+  readonly knownCards?: readonly (Card | undefined)[];
   /** Total the player put in during the hand, as reported by the site. */
   readonly bet: number;
   /** Amount won (already net of rake). */

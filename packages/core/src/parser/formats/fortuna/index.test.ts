@@ -286,7 +286,7 @@ describe('P7b: a villain shows only one card', () => {
     const r = parse(sessionXml({ games: [g] }));
     const v = r.hands[0]!.players.find((p) => p.name === 'Villain')!;
     expect(v.cards).toBeUndefined();
-    expect(v.knownCards?.map(cardToString)).toEqual(['8s']);
+    expect(v.knownCards?.map((c) => (c ? cardToString(c) : undefined))).toEqual([undefined, '8s']);
     expect(r.warnings).toHaveLength(0);
   });
 });
