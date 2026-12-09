@@ -23,3 +23,7 @@ export * from './study/drill';
 export * from './study/srs';
 export * from './study/random';
 export * from './engine/evaluator';
+export * from './analysis/handStrength';
+export * from './analysis/context';
+export * from './analysis/leakConfig';
+export * from './analysis/leaks/rules';

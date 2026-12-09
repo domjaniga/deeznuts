@@ -27,7 +27,7 @@ const pack = (category: number, ranks: number[]): number => {
 };
 
 /** Highest rank of a straight inside the rank bit mask (bit r = rank r, ace also counts low), or -1. */
-function straightHigh(mask: number): number {
+export function straightHigh(mask: number): number {
   for (let high = 12; high >= 4; high--) {
     const need = 0b11111 << (high - 4);
     if ((mask & need) === need) return high;
