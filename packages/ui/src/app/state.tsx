@@ -11,6 +11,7 @@ import {
   createRescanner,
   heroNamesChanged,
   importFolders,
+  runLeakRules,
   loadSettings,
   saveSettings,
   type AppSettings,
@@ -75,6 +76,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           heroNames: options.heroNames ?? settings.heroNames,
           ...(options.reimport ? { reimport: true } : {}),
         });
+        try {
+          await runLeakRules(storage);
+        } catch (error) {
+          console.error('Leak rules failed', error);
+        }
         setLastReport(report);
         refresh();
         return report;

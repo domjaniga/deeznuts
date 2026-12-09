@@ -391,3 +391,26 @@ ul.plain li {
   background: var(--suit-d);
   color: #fff;
 }
+
+.flags {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+.sev {
+  display: inline-block;
+  min-width: 2.2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+  background: var(--line);
+}
+.sev3 {
+  background: var(--down);
+  color: #fff;
+}
+.sev2 {
+  background: #c28a00;
+  color: #fff;
+}

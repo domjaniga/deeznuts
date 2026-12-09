@@ -12,7 +12,7 @@ import {
   type Hand,
 } from '@felt/core';
 import type { Stakes } from '@felt/core';
-import type { HandNote, HandTag } from '@felt/platform';
+import type { Flag, HandNote, HandTag } from '@felt/platform';
 import { Link } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
@@ -56,6 +56,7 @@ export function Replay({ id }: { id: string }) {
       siblings,
       note: await storage.notes.get(id),
       tags: await storage.tags.where('handId', id),
+      flags: (await storage.flags.where('handId', id)).filter((f) => f.ruleId !== '_done'),
     };
   }, [storage, id, dataVersion]);
 
@@ -68,7 +69,7 @@ export function Replay({ id }: { id: string }) {
       </>
     );
   }
-  const { hand, session, siblings, note, tags } = loaded.data;
+  const { hand, session, siblings, note, tags, flags } = loaded.data;
   return (
     <ReplayBody
       key={hand.id}
@@ -80,6 +81,7 @@ export function Replay({ id }: { id: string }) {
       unit={settings.unit}
       note={note}
       tags={tags}
+      flags={flags}
     />
   );
 }
@@ -93,6 +95,7 @@ function ReplayBody(props: {
   unit: Unit;
   note: HandNote | undefined;
   tags: HandTag[];
+  flags: Flag[];
 }) {
   const { hand, heroName, stakes, siblings } = props;
   const { storage } = useServices();
@@ -217,6 +220,23 @@ function ReplayBody(props: {
           </li>
         ))}
       </ol>
+      {props.flags.length > 0 && (
+        <section aria-label="Why flagged" className="notice">
+          <h2>Why this hand was flagged</h2>
+          <ul>
+            {props.flags.map((f) => (
+              <li key={f.id}>
+                <strong>{f.ruleId}</strong> {f.message}{' '}
+                {f.step !== undefined && (
+                  <button type="button" onClick={() => go(f.step as number)}>
+                    Go to the decision
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <NotesPanel
         storage={storage}
         handId={hand.id}

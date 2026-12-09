@@ -6,6 +6,7 @@ import { Replay } from '../pages/Replay';
 import { SessionDetail } from '../pages/SessionDetail';
 import { Sessions } from '../pages/Sessions';
 import { Settings } from '../pages/Settings';
+import { StudyQueue } from '../pages/StudyQueue';
 import { Trainer } from '../pages/Trainer';
 
 export const GROUPS = ['Review', 'Practice', 'Tools', 'Me', 'Settings'] as const;
@@ -33,6 +34,7 @@ export const appRoutes: RouteDef[] = [
     render: (p) => <SessionDetail id={p['id'] ?? ''} replayRoute />,
   },
   { path: '/replay/:id', title: 'Replay', render: (p) => <Replay id={p['id'] ?? ''} /> },
+  { path: '/study', title: 'Study queue', group: 'Review', render: () => <StudyQueue /> },
   { path: '/notes', title: 'Notes', group: 'Review', render: () => <Notes /> },
   { path: '/train', title: 'Warm-up', group: 'Practice', render: () => <Trainer /> },
   { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },

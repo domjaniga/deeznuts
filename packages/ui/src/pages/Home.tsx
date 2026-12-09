@@ -12,6 +12,12 @@ export function Home() {
     [storage, dataVersion],
   );
   const hasData = (counts.data?.hands ?? 0) > 0;
+  const flagged = useAsync(
+    async () =>
+      new Set((await storage.flags.all()).filter((f) => f.ruleId !== '_done').map((f) => f.handId))
+        .size,
+    [storage, dataVersion],
+  );
   return (
     <>
       <h1>Home</h1>
@@ -36,6 +42,12 @@ export function Home() {
       {hasData && (
         <p>
           <Link to="/sessions">Review your sessions</Link>
+          {(flagged.data ?? 0) > 0 && (
+            <>
+              {' '}
+              · <Link to="/study">{flagged.data} hands to study</Link>
+            </>
+          )}
         </p>
       )}
       <p>
