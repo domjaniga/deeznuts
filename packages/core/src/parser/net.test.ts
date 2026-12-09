@@ -89,3 +89,37 @@ describe('edge cases', () => {
     expect(computeNets([p('A', 1, 2), p('B', 2, 0), p('C', 0, 0)]).size).toBe(3);
   });
 });
+
+describe('N7: dead blinds are not an uncalled bet', () => {
+  it('a player who joins by posting a big blind with a dead small blind loses both', () => {
+    // Joiner posts 6 (4 live big blind + 2 dead), SB posts 2, the real BB (4) wins the 12 pot.
+    const nets = computeNets([
+      { name: 'Joiner', bet: 6, win: 0, dead: 2 },
+      p('Sb', 2, 0),
+      p('Bb', 4, 12),
+    ]);
+    expect(nets.get('Joiner')).toBe(-6);
+    expect(nets.get('Sb')).toBe(-2);
+    expect(nets.get('Bb')).toBe(8);
+    expect(sumNets(nets)).toBe(0);
+  });
+
+  it('still returns a real uncalled bet when dead money is present', () => {
+    // Joiner 16 in (2 dead), Raiser 25 in but only 14 was matched, blinds 2 and 4; Raiser wins 34 (rake 2).
+    const nets = computeNets([
+      { name: 'Joiner', bet: 16, win: 0, dead: 2 },
+      p('Raiser', 25, 34),
+      p('Sb', 2, 0),
+      p('Bb', 4, 0),
+    ]);
+    expect(nets.get('Joiner')).toBe(-16);
+    expect(nets.get('Raiser')).toBe(20);
+    expect(nets.get('Sb')).toBe(-2);
+    expect(nets.get('Bb')).toBe(-4);
+    expect(sumNets(nets) + 2).toBe(0); // the 2 of rake
+  });
+
+  it('dead money defaults to zero (old behaviour unchanged)', () => {
+    expect(computeNets([p('A', 10, 0), p('B', 10, 20)]).get('A')).toBe(-10);
+  });
+});

@@ -15,6 +15,7 @@ import type { FormatAdapter } from '../../adapter';
 import { computeNets } from '../../net';
 import { parseChips, parseMoney, toBB } from '../../money';
 import { assignPositions } from '../../positions';
+import { validateHand } from '../../validate';
 import { convertRounds } from './actions';
 import { parseFortunaCards, parseFortunaCardsPartial } from './cards';
 import { readFortunaXml, type RawGame, type RawSession } from './xml';
@@ -95,6 +96,15 @@ function buildHand(
   const converted = convertRounds(game.rounds, { parseAmount: ctx.parseAmount, startStacks });
   warnings.push(...converted.warnings);
 
+  // A player who joins posts a big blind plus a dead small blind in one action (e.g. 6 on a 2/4
+  // game). The part above the big blind is dead money: in the pot, never returned.
+  const dead = new Map<string, number>();
+  for (const a of converted.actions) {
+    if (a.type === 'postBB' && a.amount > bigBlind) {
+      dead.set(a.player, (dead.get(a.player) ?? 0) + a.amount - bigBlind);
+    }
+  }
+
   const sbPoster = converted.actions.find((a) => a.type === 'postSB');
   const seatOf = new Map(game.players.map((p) => [p.name, p.seat]));
   const seats = game.players.map((p) => p.seat);
@@ -132,10 +142,14 @@ function buildHand(
       bet: ctx.parseAmount(p.bet),
       win: ctx.parseAmount(p.win),
       rake: p.rake !== undefined ? ctx.parseAmount(p.rake) : 0,
+      ...((dead.get(p.name) ?? 0) > 0 ? { dead: dead.get(p.name) as number } : {}),
+      ...(p.cashout ? { cashout: true } : {}),
     };
   });
 
-  const nets = computeNets(players.map((p) => ({ name: p.name, bet: p.bet, win: p.win })));
+  const nets = computeNets(
+    players.map((p) => ({ name: p.name, bet: p.bet, win: p.win, dead: p.dead ?? 0 })),
+  );
   const heroNet = hero !== undefined ? nets.get(hero) : undefined;
   const rake = players.reduce((sum, p) => sum + p.rake, 0);
   const pot = players.reduce((sum, p) => sum + p.win + p.rake, 0);
@@ -153,6 +167,8 @@ function buildHand(
     ...(heroNet !== undefined ? { heroNet, heroNetBB: toBB(heroNet, bigBlind) } : {}),
     warnings,
   };
+  // hand.warnings is this same array, so the validation messages are attached to the hand too.
+  warnings.push(...validateHand(hand));
   return { hand, warnings };
 }
 

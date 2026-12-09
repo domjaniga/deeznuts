@@ -14,6 +14,7 @@ export interface RawPlayer {
   readonly chips: string;
   readonly win: string;
   readonly rake?: string;
+  readonly cashout: boolean;
 }
 
 export interface RawAction {
@@ -126,6 +127,7 @@ function readPlayer(node: Node): RawPlayer {
     bet: a.bet ?? '€0',
     chips: a.chips ?? '€0',
     win: a.win ?? '€0',
+    cashout: a.cashout === '1',
     ...(a.rakeamount !== undefined ? { rake: a.rakeamount } : {}),
   };
 }

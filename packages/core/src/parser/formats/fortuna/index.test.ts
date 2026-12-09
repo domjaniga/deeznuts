@@ -150,7 +150,12 @@ describe('hand and session fields', () => {
   });
 
   it('is general: a different stake uses its own big blind', () => {
-    const nl2 = parse(sessionXml({ sb: '€0.01', bb: '€0.02', games: [simpleHand] })).hands[0]!;
+    // Same betting as simpleHand, but the blinds really are NL2 (1c/2c).
+    const nl2Hand = simpleHand
+      .replace('sum="€0.05" type="1"', 'sum="€0.01" type="1"')
+      .replace('sum="€0.10" type="2"', 'sum="€0.02" type="2"');
+    const nl2 = parse(sessionXml({ sb: '€0.01', bb: '€0.02', games: [nl2Hand] })).hands[0]!;
+    expect(nl2.heroNet).toBe(28);
     expect(nl2.heroNetBB).toBeCloseTo(14);
   });
 
@@ -283,5 +288,71 @@ describe('P7b: a villain shows only one card', () => {
     expect(v.cards).toBeUndefined();
     expect(v.knownCards?.map(cardToString)).toEqual(['8s']);
     expect(r.warnings).toHaveLength(0);
+  });
+});
+
+describe('M1.8: validation is applied to every parsed hand', () => {
+  it('a clean hand produces no warnings', () => {
+    expect(parse(sessionXml({ games: [simpleHand] })).warnings).toEqual([]);
+  });
+
+  it('an inconsistent hand is kept but gets a warning that names its id', () => {
+    const inflated = gameXml({
+      code: '7000009',
+      players: [
+        { name: 'Hero', seat: 1, dealer: true, bet: '€0.10', win: '€5' },
+        { name: 'Villain', seat: 4, bet: '€0.10', win: '€0' },
+      ],
+      rounds: [round(0, act(1, 'Hero', '€0.05', 1), act(2, 'Villain', '€0.10', 2))],
+    });
+    const r = parse(sessionXml({ games: [inflated] }));
+    expect(r.hands).toHaveLength(1);
+    const w = r.warnings.find((x) => /chip conservation/i.test(x.message));
+    expect(w?.handId).toBe('fortuna:7000009');
+    expect(r.hands[0]?.warnings.some((m) => /chip conservation/i.test(m))).toBe(true);
+  });
+
+  it('parsing the same file twice gives identical output (deterministic)', () => {
+    const xml = sessionXml({ games: [simpleHand] });
+    expect(parse(xml)).toEqual(parse(xml));
+  });
+});
+
+describe('real-file quirks found by running on real hand histories', () => {
+  it('dead blind: a joiner posting 6 on a 2/4 game loses 6 and the hand balances', () => {
+    const g = gameXml({
+      code: '7000011',
+      players: [
+        { name: 'Hero', seat: 10, bet: '€0.06', win: '€0' },
+        { name: 'Sb', seat: 6, bet: '€0.02', win: '€0' },
+        { name: 'Bb', seat: 8, bet: '€0.04', win: '€0.12' },
+        { name: 'Btn', seat: 5, dealer: true },
+      ],
+      rounds: [
+        round(0, act(1, 'Sb', '€0.02', 1), act(2, 'Bb', '€0.04', 2), act(3, 'Hero', '€0.06', 2)),
+        round(1, act(4, 'Btn', '€0', 0), act(5, 'Hero', '€0', 4)),
+      ],
+    });
+    const r = parse(sessionXml({ sb: '€0.02', bb: '€0.04', games: [g] }));
+    const hero = r.hands[0]!.players.find((p) => p.name === 'Hero')!;
+    expect(hero.dead).toBe(2);
+    expect(r.hands[0]!.heroNet).toBe(-6);
+    expect(r.warnings.filter((w) => /chip conservation/i.test(w.message))).toEqual([]);
+  });
+
+  it('all-in cashout: flagged on the player, nets are win minus the matched bet, no conservation warning', () => {
+    const g = gameXml({
+      code: '7000012',
+      players: [
+        { name: 'Hero', seat: 1, dealer: true, bet: '€1', win: '€1.20', cashout: true },
+        { name: 'Villain', seat: 4, bet: '€1', win: '€1.90', rake: '€0.10' },
+      ],
+      rounds: [round(0, act(1, 'Hero', '€0.50', 1), act(2, 'Villain', '€1', 2))],
+    });
+    const r = parse(sessionXml({ sb: '€0.50', bb: '€1', games: [g] }));
+    const hero = r.hands[0]!.players.find((p) => p.name === 'Hero')!;
+    expect(hero.cashout).toBe(true);
+    expect(r.hands[0]!.heroNet).toBe(20);
+    expect(r.warnings.filter((w) => /chip conservation/i.test(w.message))).toEqual([]);
   });
 });

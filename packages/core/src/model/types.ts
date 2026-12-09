@@ -73,6 +73,10 @@ export interface Player {
   /** Amount won (already net of rake). */
   readonly win: number;
   readonly rake: number;
+  /** Dead money posted (e.g. the dead small blind in a 'post big blind' when joining); never returned. */
+  readonly dead?: number;
+  /** The player took an all-in cashout: the site paid win, so the site is a counterparty. */
+  readonly cashout?: boolean;
 }
 
 export interface Hand {

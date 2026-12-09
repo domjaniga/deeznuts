@@ -57,6 +57,8 @@ Each test ID below belongs to a task in `STUDY_APP_PLAN.md` section 9. Section 1
 | N4 | Multiway all-in with side pot | Hero net correct for main and side pot |
 | N5 | Auto top-up between hands | Session net = sum of hand nets, **not** chipsout − chipsin |
 | N6 | Net in bb uses **that file's** big blind | NL2 / NL4 / NL10 all correct |
+| N7 | **Dead blind** (a joining player posts 6 on a 2/4 game: 4 live + 2 dead) | The dead 2 is lost, not refunded; the hand balances (found on real data, see decision 0002) |
+| N8 | **All-in cashout** (cashout="1" on a player row) | Player.cashout set; nets are win minus matched bet; the table-wide conservation check is skipped for that hand (the site is a counterparty) |
 
 ### 1.3 Golden totals from the real files (fixtures)
 These are the hand-by-hand totals already computed with the PowerShell parser. The app must match them to the cent.
@@ -90,7 +92,7 @@ Specific hands to golden-check (action line + net):
 | P16 | Hand-by-hand diff against the PowerShell parser | For every fixture hand, the CLI output (hero cards, position, action lines, net) equals the matching hand in `hand_log_*.txt` |
 
 ### 1.4 Invariants (property tests over all fixture hands)
-- **Chip conservation:** sum of all players' net + rake = 0 (± €0.005).
+- **Chip conservation:** sum of all players' net + rake = 0 (± €0.005). Skipped for hands where a player took an all-in cashout (N8).
 - Every hand has exactly one BTN; SB/BB posted by the right seats.
 - No card appears twice in a hand (board + all known hole cards).
 - Board length is 0, 3, 4 or 5.

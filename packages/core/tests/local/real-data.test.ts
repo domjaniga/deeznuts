@@ -41,7 +41,11 @@ describe.skipIf(!dir)('real hand histories (local only)', () => {
         hands += r.hands.length;
         net += fileNet;
         for (const w of r.warnings) {
-          if (/skipped|unknown action|unreadable/i.test(w.message)) {
+          if (
+            /skipped|unknown action|unreadable|chip conservation|button|small blind|big blind|duplicate card|board has|starting stack/i.test(
+              w.message,
+            )
+          ) {
             problems.push(`${file}: ${w.message}`);
           }
         }

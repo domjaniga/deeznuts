@@ -12,6 +12,8 @@ export interface PlayerSpec {
   chips?: string;
   win?: string;
   rake?: string;
+  /** All-in cashout taken by this player. */
+  cashout?: boolean;
 }
 
 export const act = (no: number, player: string, sum: string, type: number): string =>
@@ -35,7 +37,8 @@ export function gameXml(opts: {
   const players = opts.players
     .map((p) => {
       const rake = p.rake ? ` rakeamount="${p.rake}"` : '';
-      return `<player bet="${p.bet ?? '€0'}" chips="${p.chips ?? '€2'}" dealer="${p.dealer ? 1 : 0}" name="${p.name}"${rake} seat="${p.seat}" win="${p.win ?? '€0'}"/>`;
+      const cashout = p.cashout ? ' cashout="1" cashout_fee="€0"' : '';
+      return `<player bet="${p.bet ?? '€0'}" chips="${p.chips ?? '€2'}" dealer="${p.dealer ? 1 : 0}" name="${p.name}"${rake}${cashout} seat="${p.seat}" win="${p.win ?? '€0'}"/>`;
     })
     .join('');
   return (

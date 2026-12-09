@@ -119,3 +119,18 @@ describe('P12: corrupt or unexpected XML', () => {
     }
   });
 });
+
+describe('cashout attribute', () => {
+  it('is read as a boolean on the player', () => {
+    const g = gameXml({
+      code: '7000010',
+      players: [
+        { name: 'Hero', seat: 1, cashout: true },
+        { name: 'Villain', seat: 4 },
+      ],
+      rounds: [round(0)],
+    });
+    const s = readFortunaXml(sessionXml({ games: [g] }));
+    expect(s.games[0]!.players.map((p) => p.cashout)).toEqual([true, false]);
+  });
+});
