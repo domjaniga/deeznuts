@@ -15,3 +15,4 @@ export { fortunaAdapter } from './parser/formats/fortuna';
 export * from './model/hero';
 export * from './report/handText';
 export * from './analysis/sessionStats';
+export * from './replay/state';
