@@ -6,6 +6,8 @@ import {
   heroDecisionSteps,
   heroPlayed,
   optionKind,
+  reviewHand,
+  type DecisionReview,
   stateAt,
   toCallAt,
   cardToString,
@@ -20,6 +22,7 @@ import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
 import { useAsync } from '../app/useAsync';
 import { NotesPanel } from '../components/NotesPanel';
+import { DecisionPanel, ReviewSection, VerdictBadge } from '../components/ReviewPanels';
 import { TableView } from '../components/TableView';
 import { formatAmount, type Unit } from '../format';
 
@@ -100,7 +103,7 @@ function ReplayBody(props: {
   flags: Flag[];
 }) {
   const { hand, heroName, stakes, siblings } = props;
-  const { storage } = useServices();
+  const { storage, random } = useServices();
   const total = hand.actions.length;
   const [step, setStep] = useState(firstPlayStep(hand));
   const [unit, setUnit] = useState<Unit>(props.unit);
@@ -123,7 +126,30 @@ function ReplayBody(props: {
       }).toString()
     : '';
 
-  const go = (to: number): void => setStep(Math.max(0, Math.min(total, to)));
+  const reviews = useAsync<DecisionReview[]>(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    return reviewHand(hand, heroName, stakes.bb, random ? { rng: random } : {});
+  }, [hand, heroName, stakes.bb]);
+  const reviewByStep = useMemo(
+    () => new Map((reviews.data ?? []).map((r) => [r.step, r])),
+    [reviews.data],
+  );
+  const revealed = (s: number): boolean =>
+    !pause || s < step || (s === step && answers[s] !== undefined);
+  const streetStart = (s: string): number | undefined => {
+    const i = hand.actions.findIndex((a) => a.street === s);
+    return i === -1 ? undefined : s === 'PRE' ? firstPlayStep(hand) : i;
+  };
+  const blockedAt = pause
+    ? decisions.find((d) => d >= step && answers[d] === undefined)
+    : undefined;
+  const go = (to: number): void => {
+    let target = Math.max(0, Math.min(total, to));
+    if (blockedAt !== undefined && target > blockedAt) target = blockedAt;
+    setStep(target);
+  };
+  const nextDecision = decisions.find((d) => d > step);
+  const prevDecision = [...decisions].reverse().find((d) => d < step);
   const next = (): void => {
     if (!waiting) go(step + 1);
   };
@@ -194,6 +220,14 @@ function ReplayBody(props: {
         <button type="button" onClick={() => go(total)}>
           End
         </button>
+        <input
+          type="range"
+          aria-label="Step"
+          min={0}
+          max={total}
+          value={step}
+          onChange={(e) => go(Number(e.target.value))}
+        />
         <button type="button" onClick={() => setUnit(unit === 'bb' ? 'money' : 'bb')}>
           {unit === 'bb' ? 'Show in money' : 'Show in big blinds'}
         </button>
@@ -203,6 +237,39 @@ function ReplayBody(props: {
           Pause before my decisions
         </label>
       </div>
+      <div className="controls" aria-label="Jump">
+        {(['PRE', 'FLOP', 'TURN', 'RIVER'] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            disabled={streetStart(s) === undefined}
+            onClick={() => go(streetStart(s) as number)}
+          >
+            {{ PRE: 'Preflop', FLOP: 'Flop', TURN: 'Turn', RIVER: 'River' }[s]}
+          </button>
+        ))}
+        <button
+          type="button"
+          disabled={prevDecision === undefined}
+          onClick={() => go(prevDecision as number)}
+        >
+          Previous decision
+        </button>
+        <button
+          type="button"
+          disabled={nextDecision === undefined}
+          onClick={() => go(nextDecision as number)}
+        >
+          Next decision
+        </button>
+        <span className="hint">Keys: left and right arrows step, Home and End jump.</span>
+      </div>
+      {reviewByStep.get(step) && decisions.includes(step) && !waiting && (
+        <DecisionPanel review={reviewByStep.get(step) as DecisionReview} reveal={revealed(step)} />
+      )}
+      {waiting && reviewByStep.get(step) && (
+        <DecisionPanel review={reviewByStep.get(step) as DecisionReview} reveal={false} />
+      )}
       {waiting && decisionAction && (
         <div role="group" aria-label="Your decision" className="dialog">
           <p>{state.street} — what would you do?</p>
@@ -231,9 +298,22 @@ function ReplayBody(props: {
             <button type="button" onClick={() => go(i + 1)}>
               {a.street} · {describe(a)}
             </button>
+            {reviewByStep.get(i) && revealed(i) && (
+              <>
+                {' '}
+                <VerdictBadge review={reviewByStep.get(i) as DecisionReview} />
+              </>
+            )}
           </li>
         ))}
       </ol>
+      {decisions.length > 0 && (
+        <ReviewSection
+          reviews={reviews.data ?? []}
+          reveal={revealed}
+          analysing={reviews.loading && !reviews.data}
+        />
+      )}
       {props.flags.length > 0 && (
         <section aria-label="Why flagged" className="notice">
           <h2>Why this hand was flagged</h2>
