@@ -3,6 +3,7 @@ import { Charts } from '../pages/Charts';
 import { Equity } from '../pages/Equity';
 import { Home } from '../pages/Home';
 import { Notes } from '../pages/Notes';
+import { QuizPage } from '../pages/Quiz';
 import { Replay } from '../pages/Replay';
 import { SessionDetail } from '../pages/SessionDetail';
 import { Sessions } from '../pages/Sessions';
@@ -40,6 +41,30 @@ export const appRoutes: RouteDef[] = [
   { path: '/study', title: 'Study queue', group: 'Review', render: () => <StudyQueue /> },
   { path: '/notes', title: 'Notes', group: 'Review', render: () => <Notes /> },
   { path: '/train', title: 'Warm-up', group: 'Practice', render: () => <Trainer /> },
+  {
+    path: '/outs',
+    title: 'Count outs',
+    group: 'Practice',
+    render: () => <QuizPage key="outs" topic="outs" />,
+  },
+  {
+    path: '/odds',
+    title: 'Odds vs outs',
+    group: 'Practice',
+    render: () => <QuizPage key="odds" topic="odds" />,
+  },
+  {
+    path: '/positions',
+    title: 'Positions',
+    group: 'Practice',
+    render: () => <QuizPage key="positions" topic="positions" />,
+  },
+  {
+    path: '/terms',
+    title: 'Poker terms',
+    group: 'Practice',
+    render: () => <QuizPage key="terms" topic="terms" />,
+  },
   { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },
   { path: '/equity', title: 'Equity', group: 'Tools', render: () => <Equity /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },

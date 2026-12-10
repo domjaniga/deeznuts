@@ -37,3 +37,4 @@ export * from './analysis/sessionReport';
 export * from './analysis/stats';
 export * from './analysis/statBands';
 export * from './analysis/allinEV';
+export * from './study/quiz/index';
