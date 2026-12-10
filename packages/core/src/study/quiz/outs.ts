@@ -269,6 +269,8 @@ export function hitChance(outs: number, boardCount: number): number {
 
 const cards = (list: readonly Card[]): string => list.map(cardToString).join(' ');
 export const showCards = cards;
+export const withArticle = (label: string): string =>
+  `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}`;
 
 const KIND_LIST = Object.keys(DRAW_KINDS) as DrawKind[];
 const COUNT_KINDS = KIND_LIST;
@@ -292,7 +294,7 @@ export function countOutsQuestion(rng: Rng, index: number): QuizQuestion {
     input: { type: 'number', unit: 'outs', tolerance: 0 },
     answer: info.outs,
     explain: [
-      `This is a ${info.label.toLowerCase()}: ${info.plain}.`,
+      `This is ${withArticle(info.label.toLowerCase())}: ${info.plain}.`,
       `${info.how} That is ${info.outs} outs.`,
       `The cards that help: ${list}.`,
     ],

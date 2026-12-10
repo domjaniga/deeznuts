@@ -1,5 +1,5 @@
 import type { Rng } from '../random';
-import { DRAW_KINDS, dealDraw, hitChance, showCards, type DrawKind } from './outs';
+import { DRAW_KINDS, dealDraw, hitChance, showCards, withArticle, type DrawKind } from './outs';
 import type { QuizQuestion } from './types';
 import { int } from './util';
 
@@ -123,7 +123,7 @@ export function decisionQuestion(rng: Rng, index: number): QuizQuestion {
     answer,
     ...(r.answer === 'close' ? { accept: ['call', 'fold'] } : {}),
     explain: [
-      `You have a ${info.label.toLowerCase()}: ${info.outs} outs.`,
+      `You have ${withArticle(info.label.toLowerCase())}: ${info.outs} outs.`,
       `Chance to hit with ${r.cardsLeft === 2 ? 'two cards to come' : 'one card to come'}: about ${r.chance.toFixed(0)}%.`,
       `Price: ${bet} ÷ ${pot + 2 * bet} = ${r.need.toFixed(0)}% needed.`,
       r.answer === 'close'

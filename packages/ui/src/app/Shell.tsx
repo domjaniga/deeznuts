@@ -1,8 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { Link, matchPath, usePath } from './router';
 import { GROUPS, type RouteDef } from './routes';
 
 export function Shell({ routes }: { routes: readonly RouteDef[] }) {
   const path = usePath();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  // After a page change, move focus to the content so keyboard and screen-reader users start at the top.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    main.current?.focus();
+  }, [path.split('?')[0]]);
   const match = routes
     .map((r) => ({ route: r, params: matchPath(r.path, path) }))
     .find((m) => m.params !== null);
@@ -12,8 +23,23 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
   })).filter((g) => g.routes.length > 0);
   return (
     <div className="shell">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        Skip to Content
+      </a>
       <nav aria-label="Main" className="sidebar">
-        <div className="brand">Felt Lab</div>
+        <div className="brand" translate="no">
+          <span className="brand-star" aria-hidden="true">
+            ★
+          </span>
+          Felt Lab
+        </div>
         {groups.map((g) => (
           <div key={g.name} data-group={g.name} className="nav-group">
             <div className="nav-heading">{g.name}</div>
@@ -25,7 +51,7 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
           </div>
         ))}
       </nav>
-      <main className="content">
+      <main className="content" id="main" tabIndex={-1} ref={main}>
         {match?.params ? (
           match.route.render(match.params)
         ) : (

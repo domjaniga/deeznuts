@@ -183,3 +183,34 @@ describe('switching quizzes', () => {
     expect(screen.getByRole('button', { name: 'Start quiz' })).toBeTruthy();
   });
 });
+
+describe('keyboard use', () => {
+  it('answers a choice with a number key and focuses Next afterwards', async () => {
+    const user = userEvent.setup();
+    await open('positions');
+    await start(user);
+    const q = questions('positions')[0]!;
+    if (q.input.type !== 'choice') throw new Error('first positions question is a choice');
+    const n = q.input.options.findIndex((o) => o.id === q.answer) + 1;
+    await user.keyboard(String(n));
+    expect((await screen.findByRole('status')).textContent).toMatch(/^Correct/);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }));
+  });
+
+  it('focuses the answer box on a number question', async () => {
+    const user = userEvent.setup();
+    await open('outs');
+    await start(user);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Your answer' }));
+  });
+});
+
+describe('skip link', () => {
+  it('moves focus to the content without changing the page', async () => {
+    const user = userEvent.setup();
+    await open('terms');
+    await user.click(screen.getByRole('link', { name: 'Skip to Content' }));
+    expect(window.location.hash).toBe('#/terms');
+    expect(document.activeElement?.tagName).toBe('MAIN');
+  });
+});

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   QUIZ_TOPICS,
   gradeAnswer,
@@ -53,6 +53,8 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
     missed: QuizQuestion[];
   }>();
   const [text, setText] = useState('');
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const answerBox = useRef<HTMLInputElement>(null);
 
   const history = useAsync(
     async () => ((await storage.settings.get(key))?.value ?? []) as HistoryEntry[],
@@ -103,9 +105,29 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
     setVersion((v) => v + 1);
   };
 
+  const answered = run?.given !== undefined;
+  // After answering, focus Next so Enter carries on; on a new number question, focus the box.
+  useEffect(() => {
+    if (answered) nextButton.current?.focus();
+    else answerBox.current?.focus();
+  }, [answered, run?.index]);
+  // Number keys pick a choice, so a whole quiz can be played from the keyboard.
+  useEffect(() => {
+    if (!run || answered) return;
+    const q = run.questions[run.index] as QuizQuestion;
+    if (q.input.type !== 'choice') return;
+    const options = q.input.options;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const o = options[Number(e.key) - 1];
+      if (o) submit(o.id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   if (run) {
     const q = run.questions[run.index] as QuizQuestion;
-    const answered = run.given !== undefined;
     const number = text.trim() === '' ? NaN : Number(text.replace('%', '').trim());
     return (
       <>
@@ -113,6 +135,11 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
         <p>
           Question {run.index + 1} of {run.questions.length} · Score so far {run.score}
         </p>
+        <div className="progress" aria-hidden="true">
+          <span
+            style={{ width: `${((run.index + (answered ? 1 : 0)) / run.questions.length) * 100}%` }}
+          />
+        </div>
         <div className="question" data-testid="question">
           <p>{q.prompt}</p>
           {q.hero && (
@@ -138,12 +165,24 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
           )}
         </div>
         {q.input.type === 'choice' ? (
-          <div className="filters">
-            {q.input.options.map((o) => (
-              <button key={o.id} type="button" disabled={answered} onClick={() => submit(o.id)}>
-                {o.label}
-              </button>
-            ))}
+          <div className="choices">
+            {q.input.options.map((o, i) => {
+              const picked = answered && run.given === o.id;
+              const right = answered && (o.id === q.answer || (picked && run.correct));
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  className={`choice${right ? ' correct' : picked ? ' wrong' : ''}`}
+                  disabled={answered}
+                  aria-keyshortcuts={String(i + 1)}
+                  onClick={() => submit(o.id)}
+                >
+                  <kbd aria-hidden="true">{i + 1}</kbd>
+                  <span>{o.label}</span>
+                </button>
+              );
+            })}
           </div>
         ) : (
           <form
@@ -159,6 +198,11 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
                 type="text"
                 inputMode="decimal"
                 aria-label="Your answer"
+                name="answer"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="e.g. 9…"
+                ref={answerBox}
                 value={text}
                 disabled={answered}
                 onChange={(e) => setText(e.target.value)}
@@ -171,18 +215,23 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
         )}
         {answered && (
           <>
-            <p role="status">
+            <p role="status" className={`feedback ${run.correct ? 'ok' : 'bad'}`}>
               {run.correct ? 'Correct. ' : `Not quite. The answer is ${answerText(q)}. `}
               {run.correct && !gradeAnswer(q, run.given as string | number).exact
                 ? `The exact answer is ${answerText(q)}. `
                 : ''}
             </p>
-            <ul>
+            <ul className="explain">
               {q.explain.map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
             </ul>
-            <button type="button" onClick={() => void advance()}>
+            <button
+              type="button"
+              ref={nextButton}
+              className="primary"
+              onClick={() => void advance()}
+            >
               {run.index + 1 === run.questions.length ? 'Finish' : 'Next'}
             </button>
           </>
@@ -218,7 +267,7 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
       )}
       <p>{info.intro}</p>
       <p>{COUNT} questions. Each one explains the answer in plain words.</p>
-      <button type="button" onClick={begin}>
+      <button type="button" className="primary" onClick={begin}>
         {finished ? 'Play again' : 'Start quiz'}
       </button>
       {past.length > 0 && (

@@ -40,8 +40,10 @@ export function CardView({ card }: { card?: Card | undefined }) {
       data-suit={suit}
       style={{ color: SUIT_COLOR_VARS[suit] }}
     >
-      {rank === 'T' ? '10' : rank}
-      {GLYPH[suit]}
+      <span className="face">
+        {rank === 'T' ? '10' : rank}
+        {GLYPH[suit]}
+      </span>
     </span>
   );
 }
