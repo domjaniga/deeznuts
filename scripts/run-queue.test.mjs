@@ -6,12 +6,18 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+// A git hook sets GIT_DIR and friends; children must not inherit them or the sandbox repos would
+// write into the real repository's config.
+const cleanEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+);
 const lib = resolve('scripts', 'queue-lib.ps1');
 const runner = resolve('scripts', 'run-queue.ps1');
 const dir = mkdtempSync(join(tmpdir(), 'felt-queue-'));
 const ps = (args) =>
   spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', ...args], {
     encoding: 'utf8',
+    env: cleanEnv,
   });
 
 /** Runs PowerShell code after dot-sourcing the library; returns stdout lines. */
@@ -130,7 +136,7 @@ test('the scripts are plain ASCII so Windows PowerShell 5.1 reads them correctly
 function sandbox(mode) {
   const root = mkdtempSync(join(tmpdir(), 'felt-sandbox-'));
   const git = (...a) => {
-    const r = spawnSync('git', a, { cwd: root, encoding: 'utf8' });
+    const r = spawnSync('git', a, { cwd: root, encoding: 'utf8', env: cleanEnv });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.trim();
   };
