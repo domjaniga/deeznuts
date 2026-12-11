@@ -872,3 +872,12 @@ th {
     scroll-behavior: auto !important;
   }
 }
+.sent-text {
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--bg, #111);
+  padding: var(--space);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+}

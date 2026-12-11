@@ -1,17 +1,31 @@
 import { useState } from 'react';
-import { deleteAllData, exportData, importData, unavailableMessage } from '@felt/platform';
+import {
+  AI_MODELS,
+  deleteAllData,
+  exportData,
+  importData,
+  loadAiSettings,
+  maskKey,
+  saveAiSettings,
+  unavailableMessage,
+} from '@felt/platform';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
 import { downloadText } from '../browser';
 import { ImportReport } from '../components/ImportReport';
 
 export function Settings() {
-  const { storage, capabilities } = useServices();
+  const { storage, capabilities, ai } = useServices();
   const state = useAppState();
   const { settings } = state;
   const [name, setName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState('');
+  const [aiSettings, setAiSettings] = useState(() => (ai ? loadAiSettings(ai.store) : undefined));
+  const [keyInput, setKeyInput] = useState('');
+  const patchAi = (patch: Parameters<typeof saveAiSettings>[1]): void => {
+    if (ai) setAiSettings(saveAiSettings(ai.store, patch));
+  };
 
   const addName = async (): Promise<void> => {
     const next = name.trim();
@@ -179,9 +193,86 @@ export function Settings() {
         )}
       </section>
 
+      {ai && aiSettings && (
+        <section aria-label="AI review">
+          <h2>AI review (optional)</h2>
+          <p>
+            Lets you ask Claude to review a finished session. It is off until you switch it on, and
+            nothing is sent until you press Send in a dialog that shows the exact text. What goes
+            out: the session numbers from this app and a few flagged hands, with names, table names
+            and hand ids removed. The hand-history files are never sent. The text goes over the
+            internet to Anthropic, billed to your own API key. Everything else works offline.
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={aiSettings.enabled}
+              onChange={(e) => patchAi({ enabled: e.target.checked })}
+            />{' '}
+            Enable AI review
+          </label>
+          <p>
+            {aiSettings.apiKey ? (
+              <>
+                Saved key: <code>{maskKey(aiSettings.apiKey)}</code>{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    patchAi({ apiKey: '' });
+                    setKeyInput('');
+                  }}
+                >
+                  Remove key
+                </button>
+              </>
+            ) : (
+              'No key saved.'
+            )}
+          </p>
+          <label>
+            Anthropic API key{' '}
+            <input
+              type="password"
+              autoComplete="off"
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="sk-ant-..."
+            />
+          </label>{' '}
+          <button
+            type="button"
+            disabled={keyInput.trim() === ''}
+            onClick={() => {
+              patchAi({ apiKey: keyInput });
+              setKeyInput('');
+            }}
+          >
+            Save key
+          </button>
+          <p className="hint">
+            The key is stored only in this browser (local storage), is not part of exports or
+            backups, and is used only for the review. Anyone using this browser profile could read
+            it, so use a key with a spending limit and remove it when you are done.
+          </p>
+          <label>
+            Model{' '}
+            <select value={aiSettings.model} onChange={(e) => patchAi({ model: e.target.value })}>
+              {AI_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+      )}
+
       <section>
         <h2>Your data</h2>
-        <p>Everything is stored in this browser only. Nothing is sent anywhere.</p>
+        <p>
+          Everything is stored in this browser only. Nothing is sent anywhere, except an AI review
+          that you switch on and confirm yourself.
+        </p>
         <p>
           <button type="button" onClick={() => void exportAll(false)}>
             Export all data

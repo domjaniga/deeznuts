@@ -21,6 +21,7 @@ import { HourChart } from '../components/HourChart';
 import { AllInLuckSummary } from '../components/AllInPanels';
 import { ResultsGraph } from '../components/ResultsGraph';
 import { SessionRating } from '../components/SessionRating';
+import { AiReviewPanel } from '../components/AiReviewPanel';
 import { formatDuration, formatResult, signed, stakesLabel } from '../format';
 
 type Show = 'all' | 'won' | 'lost' | 'flop' | 'big' | 'review';
@@ -103,6 +104,12 @@ export function SessionDetail({ id, replayRoute }: { id: string; replayRoute?: b
       <AllInLuckSummary luck={luck} />
       <HourChart buckets={view.hours} />
       <SessionRating rating={rating} />
+      <AiReviewPanel
+        session={session}
+        hands={hands}
+        report={report}
+        replayRoute={replayRoute === true}
+      />
       {replayRoute && report && report.handsToReview.length > 0 && (
         <section aria-label="Hands to review" className="review-list">
           <h2>Hands to review</h2>

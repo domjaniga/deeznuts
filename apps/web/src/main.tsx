@@ -8,7 +8,8 @@ const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');
 const root = createRoot(container);
 
-// Everything lives in this browser (IndexedDB); the only network use is loading these files.
+// Everything lives in this browser (IndexedDB); the only network use is loading these files,
+// plus the optional AI review, which sends text only after the user confirms it in a dialog.
 openDexieStorage('felt-lab').then(
   (storage) =>
     root.render(
@@ -18,6 +19,8 @@ openDexieStorage('felt-lab').then(
             storage,
             fileSystem: new WebFileSystem(),
             capabilities: webCapabilities(window),
+            // The user's own API key stays in this browser's localStorage, outside the database.
+            ai: { store: window.localStorage },
           }}
         />
       </StrictMode>,
