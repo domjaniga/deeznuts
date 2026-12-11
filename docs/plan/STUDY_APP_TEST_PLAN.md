@@ -439,6 +439,7 @@ The real files from 6–8 Dec prove the parser is right on real data. These test
 | AI9 | Cache | Same hand + feature + prompt version + model → no second call; a new prompt version → a new call |
 | AI10 | Active-table guard | A hand-history file changed in the last N minutes → all AI buttons paused with an explanation; they come back afterwards |
 | AI11 | Prompt prefix stability | The cached prefix (system prompt, guide, profile summary) is byte-identical between two requests for different hands |
+| SR1-SR4 | see AI_SESSION_REVIEW.md | Session review (M13.10-M13.12): tests defined in docs/plan/AI_SESSION_REVIEW.md; named SR to avoid clashing with AI1-AI22 above | |
 | AI12 | Settings → AI | On/off, model, effort, budget and sharing options are saved and used in the next request; the connection test reports success/failure clearly (one real call, manual) |
 
 ### 15.6 AI features (mock provider)

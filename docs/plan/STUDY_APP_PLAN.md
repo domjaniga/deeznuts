@@ -843,7 +843,7 @@ M2.5 + M16 ────────► M20 (playbook, reading list, backup, hand
 | M12.0 | `docs/ai-decision.md` | Re-check the current Claude API docs (models, structured outputs, caching, streaming, batches, refusal handling) and record the exact settings used. | n/a |
 | M12.1 | `ai/provider.ts`, `ai/providers/mock.ts` | `LLMProvider` interface, registry, mock provider with canned and failure responses (timeout, refusal, invalid JSON, cut-off output). | AI1 |
 | M12.2 | `server/ai-proxy.ts` | Local helper server: listens on 127.0.0.1 only, accepts only the app's origin, reads credentials from `ant auth login` / environment, calls Claude with the official SDK (streaming, structured outputs, prompt caching, effort), returns usage. | AI2, AI3 |
-| M12.3 | `ai/providers/claude.ts` | Browser side of the Claude provider: talks to the helper server, handles streaming, errors, `refusal` / `max_tokens`. | AI4 |
+| M12.3 | `ai/providers/claude.ts` | Browser side of the Claude provider: talks to the helper server, handles streaming, errors, `refusal` / `max_tokens`. | SR4 |
 | M12.4 | `ai/anonymise.ts`, `ai/context.ts` | Turn a hand, session or profile into the text that is sent: names → Hero / P1…, only the fields the feature needs, engine numbers attached. "Show what will be sent" preview. | AI5, AI6 |
 | M12.5 | `ai/schemas/*.ts`, `ai/validate.ts` | JSON schemas for review, session review, plan, scenarios, explanation; validate every response; reject or repair-and-retry once. | AI7 |
 | M12.6 | `ai/budget.ts`, `ai/cache.ts` | Token/cost estimate before sending, monthly cap, usage log, result cache by (input hash, feature, prompt version, model). | AI8, AI9 |
@@ -863,6 +863,9 @@ M2.5 + M16 ────────► M20 (playbook, reading list, backup, hand
 | M13.7 | `ai/features/whatToWorkOn.ts` | Button g on Stats and My game. | AI21 |
 | M13.8 | `ai/batch.ts` | "Prepare tomorrow's drills" and "review whole session" as batch jobs (cheaper, asynchronous); results appear when ready. | AI22 |
 | M13.9 | `tests/ai-golden/` | Golden set: the 17 study hands + 5 good plays with expected verdicts. A manual real-API check, run only when you approve the cost. | AIG1 |
+| M13.10 | `core/ai/sessionReview.ts`, `docs/plan/AI_SESSION_REVIEW.md` | Session review for an AI model: prompt builder (app numbers plus flagged hands, anonymised, capped), schema, response parser, cost estimate. See the design note. | SR1, SR2 |
+| M13.11 | `platform/ai/*` | `AiProvider` interface, fake provider, Anthropic browser provider, local key store kept out of exports. | SR3 |
+| M13.12 | Session page panel, Settings → AI | "Review with AI" panel with consent dialog showing the exact text, result with links; Settings section for key, model and on/off. | SR4 |
 
 ### 9.17 M14: Emotion notes (size S–M)
 | Task | Files | What to do | Tests |
