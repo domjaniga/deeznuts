@@ -35,6 +35,7 @@ export * from './analysis/villainRange';
 export * from './analysis/review';
 export * from './analysis/sessionReport';
 export * from './analysis/stats';
+export * from './analysis/leakRates';
 export * from './analysis/statBands';
 export * from './analysis/allinEV';
 export * from './study/quiz/index';

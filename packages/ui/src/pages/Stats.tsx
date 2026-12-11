@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AF_BAND,
+  ALL_RULES,
   HEALTHY_BANDS,
   STAT_INFO,
   afStatus,
@@ -8,11 +9,13 @@ import {
   bandStatus,
   handStats,
   heroPlayed,
+  leakRates,
   statValue,
   statsByPosition,
   weeklyTrend,
   type BandStatus,
   type HandStats,
+  type LeakSession,
   type Position,
   type StatId,
   type StatsTotals,
@@ -27,6 +30,8 @@ interface SessionStats {
   start: string;
   stakes: string;
   stats: HandStats[];
+  /** Rule ids that flagged each hand the hero played. */
+  leaks: string[][];
 }
 
 const ORDER: StatId[] = ['vpip', 'pfr', 'limp', 'threeBet', 'foldTo3Bet', 'cbet', 'wtsd', 'wsd'];
@@ -49,11 +54,13 @@ export function Stats() {
     for (const session of await storage.sessions.all()) {
       if (session.type !== settings.mode) continue;
       const hands = await storage.hands.where('sessionId', session.id);
+      const played = hands.filter((h) => heroPlayed(h, session.heroName));
+      const flagLists = await Promise.all(played.map((h) => storage.flags.where('handId', h.id)));
       out.push({
         start: session.start,
         stakes: stakesLabel(session.stakes),
-        stats: hands
-          .filter((h) => heroPlayed(h, session.heroName))
+        leaks: flagLists.map((l) => l.filter((f) => f.ruleId !== '_done').map((f) => f.ruleId)),
+        stats: played
           .map((h) => handStats(h, session.heroName))
           .filter((s): s is HandStats => s !== undefined),
       });
@@ -70,6 +77,10 @@ export function Stats() {
       totals: aggregateStats(list),
       byPosition: statsByPosition(list),
       weeks: weeklyTrend(chosen),
+      leaks: leakRates(
+        chosen.map((c): LeakSession => ({ start: c.start, hands: c.leaks })),
+        ALL_RULES.map((r) => r.id),
+      ),
     };
   }, [all, stakes]);
 
@@ -185,6 +196,35 @@ export function Stats() {
               <td>{pct(statValue(w.totals.counters.vpip))}</td>
               <td>{pct(statValue(w.totals.counters.pfr))}</td>
               <td>{signed(w.totals.bbPer100, 1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>Leaks per 100 hands</h2>
+      <p>
+        How often each study flag fires, per 100 hands you played. Lower is better, and the weekly
+        columns show whether it is going down.
+      </p>
+      <table aria-label="Leak rates">
+        <thead>
+          <tr>
+            <th>Leak</th>
+            <th>Flags</th>
+            <th>Per 100</th>
+            {view.leaks.weeks.slice(-6).map((w) => (
+              <th key={w.week}>{w.week}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ALL_RULES.map((r) => (
+            <tr key={r.id}>
+              <th scope="row">{r.title}</th>
+              <td>{view.leaks.overall[r.id]?.flags ?? 0}</td>
+              <td>{(view.leaks.overall[r.id]?.per100 ?? 0).toFixed(1)}</td>
+              {view.leaks.weeks.slice(-6).map((w) => (
+                <td key={w.week}>{(w.rates[r.id] ?? 0).toFixed(1)}</td>
+              ))}
             </tr>
           ))}
         </tbody>
