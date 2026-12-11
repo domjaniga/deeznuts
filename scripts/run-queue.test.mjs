@@ -6,6 +6,10 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+// Inside a git hook, GIT_DIR and friends point at the real repository; sandbox repos made by these
+// tests must not inherit them (a child `git init` otherwise rewrites the real repo's config).
+for (const k of Object.keys(process.env)) if (k.startsWith('GIT_')) delete process.env[k];
+
 const lib = resolve('scripts', 'queue-lib.ps1');
 const runner = resolve('scripts', 'run-queue.ps1');
 const dir = mkdtempSync(join(tmpdir(), 'felt-queue-'));
