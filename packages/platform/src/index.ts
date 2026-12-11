@@ -13,3 +13,6 @@ export * from './store/exportImport';
 export * from './web/webFileSystem';
 export { MemoryFileSystem } from './memory/memoryFileSystem';
 export * from './store/flags';
+export * from './ai/provider';
+export * from './ai/settings';
+export { AnthropicBrowserProvider, toAiError } from './ai/anthropic';

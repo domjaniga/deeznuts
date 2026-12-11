@@ -62,3 +62,4 @@ All notable changes, one entry per finished task (plan section 9). Format: `Task
 ### M13: AI features (session review)
 
 - M13.10: AI session review prompt builder and answer parser in @felt/core: app numbers plus up to 8 anonymised flagged hands, hand references mapped back locally, size and cost limits, design note docs/plan/AI_SESSION_REVIEW.md (SR1, SR2).
+- M13.11: AI provider interface, fake provider, Claude provider for the browser (user's own key, structured output, refusal and cut-off handling) and a settings/key store kept in localStorage, outside the database and its exports (SR3).
