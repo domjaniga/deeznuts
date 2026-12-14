@@ -80,7 +80,8 @@ describe('RG1-RG3: range grid', () => {
     const user = userEvent.setup();
     await open();
     await user.click(cell('AA'));
-    await user.type(screen.getByRole('textbox', { name: 'Range text' }), ', AhKh');
+    await user.click(screen.getByRole('textbox', { name: 'Range text' }));
+    await user.keyboard('{End}, AhKh');
     expect((await screen.findByRole('alert')).textContent).toMatch(/whole hand/);
     expect(counter()).toMatch(/^6 combos/);
   });

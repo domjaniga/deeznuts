@@ -53,6 +53,51 @@ export function RangeGrid({ value, onChange }: { value: Grid; onChange(next: Gri
           </label>
         ))}
       </div>
+      <div className="range-summary">
+        <p data-testid="combos">
+          {Number.isInteger(combos) ? combos : combos.toFixed(1)} combos (
+          {((combos / 1326) * 100).toFixed(1)}% of all hands)
+        </p>
+        <label>
+          Range text{' '}
+          <input
+            type="text"
+            aria-label="Range text"
+            value={text}
+            spellCheck={false}
+            autoComplete="off"
+            onChange={(e) => {
+              setDraft(e.target.value);
+              try {
+                onChange(gridFromText(e.target.value));
+                setError('');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              }
+            }}
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={() => {
+              setDraft(undefined);
+              setError('');
+            }}
+          />
+        </label>{' '}
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(undefined);
+            setError('');
+            onChange({});
+          }}
+        >
+          Clear
+        </button>
+        {error && (
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        )}
+      </div>
       <table role="grid" aria-label="Range grid" className="range-table">
         <tbody>
           {rows.map((row) => (
@@ -101,48 +146,6 @@ export function RangeGrid({ value, onChange }: { value: Grid; onChange(next: Gri
           ))}
         </tbody>
       </table>
-      <p data-testid="combos">
-        {Number.isInteger(combos) ? combos : combos.toFixed(1)} combos (
-        {((combos / 1326) * 100).toFixed(1)}% of all hands)
-      </p>
-      <label>
-        Range text{' '}
-        <input
-          type="text"
-          aria-label="Range text"
-          value={text}
-          spellCheck={false}
-          autoComplete="off"
-          onChange={(e) => {
-            setDraft(e.target.value);
-            try {
-              onChange(gridFromText(e.target.value));
-              setError('');
-            } catch (err) {
-              setError(err instanceof Error ? err.message : String(err));
-            }
-          }}
-          onBlur={() => {
-            setDraft(undefined);
-            setError('');
-          }}
-        />
-      </label>{' '}
-      <button
-        type="button"
-        onClick={() => {
-          setDraft(undefined);
-          setError('');
-          onChange({});
-        }}
-      >
-        Clear
-      </button>
-      {error && (
-        <p role="alert" className="notice">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
