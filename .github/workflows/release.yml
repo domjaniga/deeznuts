@@ -1,0 +1,39 @@
+# Builds the portable Windows zip when a version tag is pushed (git tag v0.1.0 && git push origin v0.1.0)
+# and attaches it to a GitHub release. Anyone with access to the repo can download it from the
+# Releases page.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Tests are not run here: the anonymised fixtures are private and not in the repo. Every commit
+      # already passed `pnpm run check` locally (pre-commit hook); this job only builds and packages.
+      - name: Build the zip
+        shell: bash
+        run: node scripts/make-release.mjs --version "${GITHUB_REF_NAME:-dev}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: release-out/*.zip
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" release-out/*.zip --title "DeezNuts $GITHUB_REF_NAME" --generate-notes

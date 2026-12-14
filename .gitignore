@@ -22,3 +22,4 @@ data/
 # Unattended task runner output (scripts/run-queue.ps1)
 logs/*
 !logs/.gitkeep
+release-out/

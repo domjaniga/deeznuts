@@ -8,6 +8,19 @@ A personal poker study app in the spirit of GTO Wizard, built around your own ha
 
 Early development. Progress follows `docs/plan/STUDY_APP_PLAN.md` section 9 (milestone M0, M1, ...). See `CHANGELOG.md`.
 
+## Download and run (Windows)
+
+Anyone with access to the repo can use a release without installing anything:
+
+1. Open the repo's **Releases** page and download `DeezNuts-<version>-windows.zip`.
+2. Right-click the zip, **Properties**, tick **Unblock**, then unzip it.
+3. Double-click `start-deeznuts.cmd`. Your browser (use Chrome or Edge) opens the app at
+   `http://localhost:5199/`. Leave the black window open while you use it.
+
+Your hands stay in the browser on your computer. To publish a new release:
+`git tag v0.1.0 && git push origin v0.1.0`. The `release` workflow builds the zip and attaches it.
+To build one locally: `node scripts/make-release.mjs --version v0.1.0` (writes `release-out/`).
+
 ## Requirements
 
 - Node.js >= 22 (LTS)
