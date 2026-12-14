@@ -75,7 +75,7 @@ function buildHand(
   sessionId: string,
   hero: string | undefined,
   ctx: Context,
-  bigBlind: number,
+  sessionBigBlind: number,
 ): { hand: Hand; warnings: string[] } {
   const warnings: string[] = [];
 
@@ -95,6 +95,13 @@ function buildHand(
   const startStacks = new Map(game.players.map((p) => [p.name, ctx.parseAmount(p.chips)]));
   const converted = convertRounds(game.rounds, { parseAmount: ctx.parseAmount, startStacks });
   warnings.push(...converted.warnings);
+
+  // Tournament blinds rise during the session (the file's header only has the first level), so read
+  // this hand's big blind from what was posted. Cash keeps the session's. A short all-in big blind
+  // cannot lower it because the largest post wins; tournaments have no dead-blind joins.
+  const posted = converted.actions.filter((a) => a.type === 'postBB').map((a) => a.amount);
+  const bigBlind =
+    ctx.unit === 'chips' && posted.length > 0 ? Math.max(...posted) : sessionBigBlind;
 
   // A player who joins posts a big blind plus a dead small blind in one action (e.g. 6 on a 2/4
   // game). The part above the big blind is dead money: in the pot, never returned.
@@ -164,6 +171,7 @@ function buildHand(
     board: buildBoard(game, warnings),
     pot,
     rake,
+    bigBlind,
     ...(heroNet !== undefined ? { heroNet, heroNetBB: toBB(heroNet, bigBlind) } : {}),
     warnings,
   };

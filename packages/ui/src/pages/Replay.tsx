@@ -81,7 +81,7 @@ export function Replay({ id }: { id: string }) {
       key={hand.id}
       hand={hand}
       heroName={session.heroName}
-      stakes={session.stakes}
+      stakes={{ ...session.stakes, bb: hand.bigBlind ?? session.stakes.bb }}
       sessionId={session.id}
       siblings={siblings.filter((h) => heroPlayed(h, session.heroName))}
       unit={settings.unit}

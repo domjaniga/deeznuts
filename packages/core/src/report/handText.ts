@@ -50,7 +50,7 @@ export function formatHandText(hand: Hand, heroName: string, session: Session): 
   const netText = chips
     ? `${signed(net, 0)} chips`
     : `${signed(net / 100, 2)} ${session.stakes.currency ?? 'EUR'}`;
-  const bbText = signed(toBB(net, session.stakes.bb), 1);
+  const bbText = signed(toBB(net, hand.bigBlind ?? session.stakes.bb), 1);
   const rawId = hand.id.slice(hand.id.indexOf(':') + 1);
   const cards = (hero.cards ?? []).map(cardToString).join(' ');
   const lines = [

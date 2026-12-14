@@ -104,8 +104,9 @@ export function filterHands(hands: readonly Hand[], filter: HandFilter): Hand[] 
     if (filter.result === 'won' && !((h.heroNetBB ?? 0) > 0)) return false;
     if (filter.result === 'lost' && !((h.heroNetBB ?? 0) < 0)) return false;
     if (filter.sawFlop && h.board.length < 3) return false;
-    if (filter.minPotBB !== undefined && filter.bigBlind) {
-      if (h.pot / filter.bigBlind < filter.minPotBB) return false;
+    const bb = h.bigBlind ?? filter.bigBlind;
+    if (filter.minPotBB !== undefined && bb) {
+      if (h.pot / bb < filter.minPotBB) return false;
     }
     return true;
   });

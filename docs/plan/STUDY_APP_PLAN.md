@@ -899,6 +899,7 @@ M2.5 + M16 ────────► M20 (playbook, reading list, backup, hand
 ### 9.20 M17: Cash/tournament switch and insights (size L)
 | Task | Files | What to do | Tests |
 |---|---|---|---|
+| M17.0 | `model/types.ts` (Hand.bigBlind), Fortuna adapter, review hooks | Tournament blinds rise, so each hand carries its own big blind (read from the posted big blind; cash keeps the session's). Decision review, session rating, all-in EV, leak flags and bb results use it, so tournament sessions can be reviewed in the replayer. | TO0 |
 | M17.1 | `ui/state/gameMode.ts`, top bar | Cash · Tournament · All switch; every list, stats query, queue, Focus and Today read it; remembered between visits. | MODE1, MODE2 |
 | M17.2 | `tournament/results.ts`, `analysis/leakConfig.ts` (extend) | Tournament results (buy-ins, rebuys, add-ons, prize, position) → ROI, ITM %, average finish; leak thresholds per game type. | TO1 |
 | M17.3 | `tournament/leaks/*.ts` | Tournament leak rules in the same plug-in format as L1–L10. | TO2 |

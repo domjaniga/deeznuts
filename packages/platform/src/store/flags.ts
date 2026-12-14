@@ -72,7 +72,13 @@ export async function runLeakRules(
         report.handsChecked++;
         const staleIds = new Set(stale.map((r) => r.id));
         for (const f of existing) if (staleIds.has(f.ruleId)) await db.flags.delete(f.id);
-        const results = analyseHand(hand, session.heroName, session.stakes.bb, cfg, stale);
+        const results = analyseHand(
+          hand,
+          session.heroName,
+          hand.bigBlind ?? session.stakes.bb,
+          cfg,
+          stale,
+        );
         const records: Flag[] = results.map((r) => ({
           id: `${hand.id}|${r.ruleId}|${r.step ?? 'hand'}`,
           handId: hand.id,

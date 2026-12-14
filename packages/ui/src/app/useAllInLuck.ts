@@ -40,7 +40,7 @@ export function useAllInLuck(
       const byHand: Record<string, AllInEV> = {};
       for (let i = 0; i < mine.length; i++) {
         const h = mine[i]!;
-        const r = allinEV(h, session.heroName, session.stakes.bb, {
+        const r = allinEV(h, session.heroName, h.bigBlind ?? session.stakes.bb, {
           rng: mulberry32(i + 1),
           samples: 3000,
         });

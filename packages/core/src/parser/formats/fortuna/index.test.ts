@@ -273,6 +273,34 @@ describe('G5: tournaments use chips, not cents', () => {
   });
 });
 
+describe('TO0: tournament blinds rise, so each hand carries its own big blind', () => {
+  const level = (code: string, sb: string, bb: string, win: string) =>
+    gameXml({
+      code,
+      players: [
+        { name: 'Hero', seat: 1, dealer: true, bet: bb, chips: '10000', win },
+        { name: 'Villain', seat: 4, bet: bb, chips: '10000', win: '0' },
+      ],
+      rounds: [round(0, act(1, 'Hero', sb, 1), act(2, 'Villain', bb, 2))],
+    });
+  it('reads the big blind from the posted blind and scales heroNetBB by it', () => {
+    const r = parse(
+      sessionXml({
+        gametype: 'Holdem NL Tournament 50/100',
+        sb: '50',
+        bb: '100',
+        games: [level('7100001', '50', '100', '200'), level('7100002', '200', '400', '800')],
+      }),
+    );
+    expect(r.hands.map((h) => h.bigBlind)).toEqual([100, 400]);
+    expect(r.hands[1]?.heroNetBB).toBeCloseTo(1); // +400 chips at 400 bb
+  });
+  it('cash hands keep the session big blind', () => {
+    const r = parse(sessionXml({ games: [simpleHand] }));
+    expect(r.hands[0]?.bigBlind).toBe(10);
+  });
+});
+
 describe('P7b: a villain shows only one card', () => {
   it('keeps it as a known card, with no warning and no complete hand', () => {
     const g = gameXml({

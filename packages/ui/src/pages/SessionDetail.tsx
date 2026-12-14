@@ -78,7 +78,6 @@ export function SessionDetail({ id, replayRoute }: { id: string; replayRoute?: b
       </>
     );
   }
-  const bb = session.stakes.bb;
   const { summary } = view;
   return (
     <>
@@ -183,7 +182,7 @@ export function SessionDetail({ id, replayRoute }: { id: string; replayRoute?: b
                 <td data-net={net.toFixed(2)} className={net >= 0 ? 'up' : 'down'}>
                   {signed(net, 1)}
                 </td>
-                <td>{(h.pot / bb).toFixed(1)}</td>
+                <td>{(h.pot / (h.bigBlind ?? session.stakes.bb)).toFixed(1)}</td>
                 <td>
                   {report?.perHand[h.id] && (
                     <span

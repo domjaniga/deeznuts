@@ -525,6 +525,7 @@ The real files from 6–8 Dec prove the parser is right on real data. These test
 | MODE1 | Switch filters everything | With fixtures containing cash and tournament sessions: Cash shows only cash on Sessions, Stats, Study queue, Focus, My game, Reports and Today; Tournament only tournaments; All both. Counts add up |
 | MODE2 | Switch changes no data | Toggling back and forth leaves the database byte-identical; the choice is remembered after reload |
 | TO1 | Tournament results | For the Step 1 tournament files: buy-in + rebuy + add-on total, prize, ROI and ITM % match hand-computed values; chips never mixed into € totals (G5) |
+| TO0 | Per-hand big blind | Two tournament hands at 50/100 and 200/400 give `bigBlind` 100 and 400 and `heroNetBB` scaled by each; cash hands keep the session big blind |
 | TO2 | Tournament leak rules | Each rule has a must-flag and must-not-flag hand-made case (like L1–L10); a per-game-type threshold override applies only to tournaments |
 
 ### 17.2 Insights
@@ -788,6 +789,7 @@ Tasks are defined in `STUDY_APP_PLAN.md` section 9. Write a task's tests first; 
 | M16.7 Math trainer | LR9 | unit, e2e |
 | M16.8 Tips | LR1 | unit |
 | M16.9 Learn page | LR10, NAV4 | e2e |
+| M17.0 Per-hand big blind | TO0 | unit |
 | M17.1 Cash/Tournament switch | MODE1, MODE2, NAV5 | e2e, unit |
 | M17.2 Tournament results | TO1 | fixture |
 | M17.3 Tournament leak rules | TO2 | unit |

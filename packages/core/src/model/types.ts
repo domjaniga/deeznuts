@@ -90,6 +90,8 @@ export interface Hand {
   readonly board: readonly Card[];
   readonly pot: number;
   readonly rake: number;
+  /** Big blind of this hand in session units. Tournament blinds rise, so it can differ from the session's. */
+  readonly bigBlind?: number;
   /** Net result of the hero in this hand (units of the session). Undefined if the hero did not play. */
   readonly heroNet?: number;
   readonly heroNetBB?: number;

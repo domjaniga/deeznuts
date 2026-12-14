@@ -49,8 +49,8 @@ export function useSessionReport(
         inputs.push({
           handId: h.id,
           resultBB: h.heroNetBB ?? 0,
-          potBB: h.pot / session.stakes.bb,
-          reviews: reviewHand(h, session.heroName, session.stakes.bb, {
+          potBB: h.pot / (h.bigBlind ?? session.stakes.bb),
+          reviews: reviewHand(h, session.heroName, h.bigBlind ?? session.stakes.bb, {
             rng: mulberry32(i + 1),
             samples: 1500,
             maxExact: 20_000,
