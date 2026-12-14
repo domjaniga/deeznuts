@@ -53,6 +53,7 @@ Do not edit a line while the runner is going. To skip a task, tick it by hand; t
 - [x] M5.6
 - [x] M5.7
 - [x] M5.8
+- [x] M7.3
 - [x] M6.1
 - [x] M6.2
 - [x] M6.3

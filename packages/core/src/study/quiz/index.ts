@@ -11,6 +11,7 @@ export * from './odds';
 export * from './positions';
 export * from './glossary';
 export * from './terms';
+export * from './flagged';
 
 export type QuizTopic = 'outs' | 'odds' | 'positions' | 'terms';
 
