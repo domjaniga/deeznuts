@@ -17,6 +17,7 @@ export * from './report/handText';
 export * from './analysis/sessionStats';
 export * from './replay/state';
 export * from './study/handClass';
+export * from './study/rangeGrid';
 export * from './study/charts';
 export * from './study/rfiCharts';
 export * from './study/drill';

@@ -3,6 +3,7 @@ import { Charts } from '../pages/Charts';
 import { Equity } from '../pages/Equity';
 import { Home } from '../pages/Home';
 import { Notes } from '../pages/Notes';
+import { Ranges } from '../pages/Ranges';
 import { QuizPage } from '../pages/Quiz';
 import { Replay } from '../pages/Replay';
 import { SessionDetail } from '../pages/SessionDetail';
@@ -72,6 +73,7 @@ export const appRoutes: RouteDef[] = [
     render: () => <QuizPage key="hands" topic="hands" />,
   },
   { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },
+  { path: '/ranges', title: 'Ranges', group: 'Tools', render: () => <Ranges /> },
   { path: '/equity', title: 'Equity', group: 'Tools', render: () => <Equity /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
 ];

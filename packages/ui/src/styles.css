@@ -893,3 +893,37 @@ th {
   color: #000;
   font-weight: 700;
 }
+
+.range-table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  user-select: none;
+}
+.range-table td {
+  padding: 0;
+}
+.range-cell {
+  width: 2.6rem;
+  height: 2.2rem;
+  padding: 0;
+  font-size: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.range-cell[data-pair='true'] {
+  font-weight: 700;
+}
+.range-cell[aria-pressed='true'] {
+  color: #000;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .range-cell {
+    width: 1.7rem;
+    height: 1.7rem;
+    font-size: 0.55rem;
+  }
+}
