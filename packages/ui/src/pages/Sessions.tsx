@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { summariseSession, type Session, type SessionSummary } from '@felt/core';
+import { OtherModeHint } from '../components/OtherModeHint';
 import { Link } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
@@ -53,6 +54,7 @@ export function Sessions() {
         <p>
           No sessions yet. <Link to="/">Import your hand histories</Link> first.
         </p>
+        <OtherModeHint />
       </>
     );
   }

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Link, matchPath, usePath } from './router';
+import { useAppState } from './state';
 import { GROUPS, type RouteDef } from './routes';
 
 export function Shell({ routes }: { routes: readonly RouteDef[] }) {
   const path = usePath();
+  const { settings, updateSettings } = useAppState();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   // After a page change, move focus to the content so keyboard and screen-reader users start at the top.
@@ -39,6 +41,18 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
             ★
           </span>
           Felt Lab
+        </div>
+        <div role="group" aria-label="Game type" className="mode-switch">
+          {(['cash', 'tournament'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={settings.mode === m}
+              onClick={() => void updateSettings({ mode: m })}
+            >
+              {m === 'cash' ? 'Cash' : 'Tournaments'}
+            </button>
+          ))}
         </div>
         {groups.map((g) => (
           <div key={g.name} data-group={g.name} className="nav-group">

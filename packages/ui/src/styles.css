@@ -872,3 +872,24 @@ th {
     scroll-behavior: auto !important;
   }
 }
+
+.mode-switch {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.5rem 0.5rem 0.75rem;
+}
+.mode-switch button {
+  flex: 1;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.mode-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #000;
+  font-weight: 700;
+}

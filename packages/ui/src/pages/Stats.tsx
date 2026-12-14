@@ -20,6 +20,7 @@ import {
   type StatId,
   type StatsTotals,
 } from '@felt/core';
+import { OtherModeHint } from '../components/OtherModeHint';
 import { Link } from '../app/router';
 import { useServices } from '../app/services';
 import { useAppState } from '../app/state';
@@ -92,6 +93,7 @@ export function Stats() {
         <p>
           No hands yet. <Link to="/">Import your hand histories</Link> to see your numbers.
         </p>
+        <OtherModeHint />
       </>
     );
   }
