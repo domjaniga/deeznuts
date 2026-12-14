@@ -40,7 +40,7 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
           <span className="brand-star" aria-hidden="true">
             ★
           </span>
-          Felt Lab
+          DeezNuts
         </div>
         <div role="group" aria-label="Game type" className="mode-switch">
           {(['cash', 'tournament'] as const).map((m) => (

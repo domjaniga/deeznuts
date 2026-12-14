@@ -1,4 +1,4 @@
-# Felt Lab: instructions for Claude Code
+# DeezNuts: instructions for Claude Code
 
 Personal poker study app (hand review, equity, drills, solver, coaching). **Study tool only**: it never reads live tables or helps during a hand (real-time assistance is banned by poker sites).
 

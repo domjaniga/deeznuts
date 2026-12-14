@@ -77,8 +77,8 @@ describe('I8: export, delete everything, import', () => {
   it('rejects a file that is not an export, and leaves the data alone', async () => {
     const db = await filled();
     const count = await db.hands.count();
-    await expect(importData(db, '{"hello": 1}')).rejects.toThrow(/not a Felt Lab export/i);
-    await expect(importData(db, 'not json')).rejects.toThrow(/not a Felt Lab export/i);
+    await expect(importData(db, '{"hello": 1}')).rejects.toThrow(/not a DeezNuts export/i);
+    await expect(importData(db, 'not json')).rejects.toThrow(/not a DeezNuts export/i);
     await expect(
       importData(db, JSON.stringify({ format: 'felt-export', version: 99, tables: {} })),
     ).rejects.toThrow(/version/i);

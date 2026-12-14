@@ -1,4 +1,4 @@
-# Felt Lab
+# DeezNuts
 
 A personal poker study app in the spirit of GTO Wizard, built around your own hand histories: import sessions, find the hands worth studying, replay them, calculate equity, drill your leaks, and (later) solve spots and get AI coaching.
 

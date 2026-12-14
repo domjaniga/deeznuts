@@ -1,5 +1,5 @@
 // Usage: node scripts/check-file.mjs <path-to-hand-history.xml>
-// Says whether Felt Lab can read the file and, if not, why. Prints no names, cards or amounts:
+// Says whether DeezNuts can read the file and, if not, why. Prints no names, cards or amounts:
 // only the file's structure (tag and attribute names) and the importer's messages, so the output
 // is safe to paste into a chat.
 import { readFileSync } from 'node:fs';

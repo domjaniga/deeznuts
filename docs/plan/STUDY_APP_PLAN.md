@@ -1,4 +1,4 @@
-# Plan: poker study app (working name "Felt Lab")
+# Plan: poker study app (working name "DeezNuts")
 
 A personal study app in the spirit of GTO Wizard, built around **your own Fortuna hand histories**. It imports your sessions, finds the hands worth studying, lets you replay them, calculates equity against ranges, drills you on preflop and postflop decisions, and (in later phases) solves spots. On top of that, Phase 5 adds a player profile that learns where you're weak, a daily practice session, and an optional AI coach. Phase 6 adds a Focus page (weak points + next-session rules), emotion notes on your hands, and a Learn library. Phase 7 adds insights (variance, monthly report, experiments, where/when, population), more trainers, a cash/tournament switch, routines and goals, a playbook, backups and shareable hand packs.
 

@@ -89,7 +89,7 @@ function anonymiseTables(tables: Record<string, unknown[]>): Record<string, unkn
   return out;
 }
 
-const NOT_AN_EXPORT = 'This is not a Felt Lab export file.';
+const NOT_AN_EXPORT = 'This is not a DeezNuts export file.';
 
 /** Replaces all stored data with the contents of an export. Validates first; all or nothing. */
 export async function importData(db: Storage, text: string): Promise<void> {
