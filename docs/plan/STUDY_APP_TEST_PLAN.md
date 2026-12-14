@@ -23,6 +23,8 @@ Each test ID below belongs to a task in `STUDY_APP_PLAN.md` section 9. Section 1
 | T2 | `npm run check` (lint + type check + unit) | Exits 0 on a clean tree; fails when a deliberate type error is added |
 | T3 | Playwright smoke: open the app | Title visible, no console errors |
 | T4 | Anonymiser on the fixture files | No original opponent name left in any fixture; hero name kept; the same name gets the same alias in every file; per-file totals (1.3) unchanged |
+| REL1 | Release server | `serve.ps1` serves files with the right content type, 404s for a missing file and for `../` escapes, and only on localhost |
+| REL2 | Release zip | `make-release.mjs` produces a zip holding `app/index.html`, `serve.ps1`, `start-deeznuts.cmd` and `README.txt`, named with the version |
 | T5 | `npm run build` + preview with the network off | App loads and works offline |
 
 ---
@@ -678,6 +680,7 @@ Tasks are defined in `STUDY_APP_PLAN.md` section 9. Write a task's tests first; 
 | M0.3 Folder skeleton | T2 | unit |
 | M0.4 Fixtures + anonymiser | T4 | fixture |
 | M0.5 Offline build | T5 | e2e |
+| MD.0 Portable Windows release | REL1, REL2 | unit |
 | M1.0 Data model + adapter interface | G1, G2 | unit |
 | M1.1 Money | P8, P13 | unit |
 | M1.2 Cards | P14 | unit |

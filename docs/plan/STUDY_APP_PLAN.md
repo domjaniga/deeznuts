@@ -717,6 +717,7 @@ M2.5 + M16 ────────► M20 (playbook, reading list, backup, hand
 | M0.5 | `vite.config.ts` | Static build that runs offline (`npm run build` → `vite preview`). | T5 |
 | M0.6 | `pnpm-workspace.yaml`, `turbo.json`, `apps/web`, `packages/*` | Monorepo layout from 12.4 (the M0.1–M0.5 setup lives inside it); an import-boundary lint rule (`core` must not import `ui`/`platform`). | PL1, PL2 |
 | M2.0 | `packages/platform/*` | Platform interfaces (storage, files, secrets, notifications, ai-transport, backup, capabilities) + web implementations; the M2.1 database sits behind `Storage` (SQLite WASM primary, Dexie fallback, see 12.5). | PL3, PL4 |
+| MD.0 | `release/`, `scripts/make-release.mjs`, `.github/workflows/release.yml` | Portable Windows release (before the Tauri app): a zip with the built web app, a tiny local server (`serve.ps1`, PowerShell only, listens on localhost) and `start-deeznuts.cmd`. A version tag builds it in CI and attaches it to a GitHub release. No install, no Node needed to use it. | REL1, REL2 |
 | MD.1 | `apps/desktop/src-tauri` | (After M5 or M7) Tauri 2 desktop app: native SQLite, folder watcher for auto-import, keychain, notifications, installers (Windows first, then macOS, Linux), auto-update. | PL5–PL8 |
 | MD.2 | CI workflow | Build and test matrix for Windows, macOS and Linux on release tags. | PL9 |
 
