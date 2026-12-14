@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   QUIZ_TOPICS,
+  heroPlayed,
+  quizFromHand,
+  reviewHand,
   gradeAnswer,
   makeQuiz,
   mulberry32,
+  type Hand,
   type QuizQuestion,
+  type Session,
   type QuizTopic,
 } from '@felt/core';
+import { useAppState } from '../app/state';
 import { useServices } from '../app/services';
 import { useAsync } from '../app/useAsync';
+import type { Storage } from '@felt/platform';
 import { CardView } from '../components/Card';
 
 const COUNT = 10;
@@ -41,9 +48,18 @@ function answerText(q: QuizQuestion): string {
 }
 
 /** Plain-language quiz: one question at a time, with an explanation after each answer. */
-export function QuizPage({ topic }: { topic: QuizTopic }) {
+export function QuizPage({ topic }: { topic: QuizTopic | 'hands' }) {
   const { storage, random, now } = useServices();
-  const info = QUIZ_TOPICS.find((t) => t.id === topic)!;
+  const { settings } = useAppState();
+  const info =
+    topic === 'hands'
+      ? {
+          title: 'Your hands',
+          intro:
+            'Hands you played, stopped at the moment you had to decide against a bet. Pick fold, call or raise, then see what the numbers said.',
+        }
+      : QUIZ_TOPICS.find((t) => t.id === topic)!;
+  const [empty, setEmpty] = useState(false);
   const key = `quiz-history-${topic}`;
   const [version, setVersion] = useState(0);
   const [run, setRun] = useState<Run | undefined>();
@@ -62,11 +78,20 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
   );
   const clock = (): Date => (now ?? (() => new Date()))();
 
-  const begin = (): void => {
+  const begin = async (): Promise<void> => {
     const rng = random ?? mulberry32(clock().getTime() % 2_147_483_647);
     setFinished(undefined);
     setText('');
-    setRun({ questions: makeQuiz(topic, COUNT, rng), index: 0, score: 0, missed: [] });
+    setEmpty(false);
+    const questions =
+      topic === 'hands'
+        ? await handQuestions(storage, settings.mode, rng)
+        : makeQuiz(topic, COUNT, rng);
+    if (questions.length === 0) {
+      setEmpty(true);
+      return;
+    }
+    setRun({ questions, index: 0, score: 0, missed: [] });
   };
 
   const submit = (given: string | number): void => {
@@ -266,8 +291,14 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
         </>
       )}
       <p>{info.intro}</p>
-      <p>{COUNT} questions. Each one explains the answer in plain words.</p>
-      <button type="button" className="primary" onClick={begin}>
+      {empty && (
+        <p role="alert" className="notice">
+          Not enough hands to quiz on yet. Import some hands first, then come back: the quiz uses
+          decisions where you faced a bet.
+        </p>
+      )}
+      <p>Up to {COUNT} questions. Each one explains the answer in plain words.</p>
+      <button type="button" className="primary" onClick={() => void begin()}>
         {finished ? 'Play again' : 'Start quiz'}
       </button>
       {past.length > 0 && (
@@ -284,4 +315,39 @@ export function QuizPage({ topic }: { topic: QuizTopic }) {
       )}
     </>
   );
+}
+
+/** How many hands to review when building a quiz; reviewing is the slow part. */
+const HANDS_TO_REVIEW = 30;
+
+/**
+ * Cards from the hero's own hands: decisions facing a bet, preferring hands the leak rules flagged.
+ * Hands are picked and reviewed with the seeded source, so the same seed gives the same quiz.
+ */
+async function handQuestions(
+  storage: Storage,
+  mode: 'cash' | 'tournament',
+  rng: () => number,
+): Promise<QuizQuestion[]> {
+  const sessions = (await storage.sessions.all()).filter((s) => s.type === mode);
+  const flags = (await storage.flags.all()).filter((f) => f.ruleId !== '_done');
+  const flagged = new Set(flags.map((f) => f.handId));
+  const pool: { hand: Hand; session: Session; flagged: boolean }[] = [];
+  for (const session of sessions)
+    for (const hand of await storage.hands.where('sessionId', session.id))
+      if (heroPlayed(hand, session.heroName))
+        pool.push({ hand, session, flagged: flagged.has(hand.id) });
+  const order = [...pool].sort((a, b) => Number(b.flagged) - Number(a.flagged) || rng() - 0.5);
+  const out: QuizQuestion[] = [];
+  for (const { hand, session } of order.slice(0, HANDS_TO_REVIEW)) {
+    const reviews = reviewHand(hand, session.heroName, hand.bigBlind ?? session.stakes.bb, {
+      rng: mulberry32(Math.floor(rng() * 2 ** 31)),
+      samples: 1500,
+      maxExact: 20_000,
+    });
+    out.push(...quizFromHand(hand, session.heroName, reviews).slice(0, 1));
+    if (out.length >= COUNT) break;
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  return out;
 }

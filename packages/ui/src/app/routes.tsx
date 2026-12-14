@@ -65,6 +65,12 @@ export const appRoutes: RouteDef[] = [
     group: 'Practice',
     render: () => <QuizPage key="terms" topic="terms" />,
   },
+  {
+    path: '/hands-quiz',
+    title: 'Your hands',
+    group: 'Practice',
+    render: () => <QuizPage key="hands" topic="hands" />,
+  },
   { path: '/charts', title: 'Charts', group: 'Practice', render: () => <Charts /> },
   { path: '/equity', title: 'Equity', group: 'Tools', render: () => <Equity /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
