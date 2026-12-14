@@ -44,6 +44,10 @@ export interface RawRound {
 export interface RawGame {
   readonly gameCode: string;
   readonly start: string;
+  /** Tournament files give the blinds and ante per hand; cash files leave these empty. */
+  readonly smallBlind: string;
+  readonly bigBlind: string;
+  readonly ante: string;
   readonly players: readonly RawPlayer[];
   readonly rounds: readonly RawRound[];
 }
@@ -55,6 +59,9 @@ export interface RawSession {
   readonly currency: string;
   readonly smallBlind: string;
   readonly bigBlind: string;
+  /** Present only in tournament files. */
+  readonly tournamentCode: string;
+  readonly tournamentName: string;
   readonly nickname: string;
   readonly start: string;
   readonly durationSec?: number;
@@ -166,6 +173,9 @@ function readGame(node: Node): RawGame {
   return {
     gameCode: attrs(node).gamecode ?? '',
     start: textOfChild(generalBody, 'startdate'),
+    smallBlind: textOfChild(generalBody, 'smallblind'),
+    bigBlind: textOfChild(generalBody, 'bigblind'),
+    ante: textOfChild(generalBody, 'ante'),
     players,
     rounds: childList(body, 'round').map(readRound),
   };
@@ -196,9 +206,11 @@ export function readFortunaXml(text: string): RawSession {
     sessionCode: attrs(root).sessioncode ?? '',
     gametype: textOfChild(g, 'gametype'),
     tableName: textOfChild(g, 'tablename'),
-    currency: textOfChild(g, 'tablecurrency'),
+    currency: textOfChild(g, 'tablecurrency') || textOfChild(g, 'tournamentcurrency'),
     smallBlind: textOfChild(g, 'smallblind'),
     bigBlind: textOfChild(g, 'bigblind'),
+    tournamentCode: textOfChild(g, 'tournamentcode'),
+    tournamentName: textOfChild(g, 'tournamentname'),
     nickname: textOfChild(g, 'nickname'),
     start: textOfChild(g, 'startdate'),
     ...(durationSec !== undefined ? { durationSec } : {}),

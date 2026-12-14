@@ -301,6 +301,45 @@ describe('TO0: tournament blinds rise, so each hand carries its own big blind', 
   });
 });
 
+describe('TO0b: the real tournament file shape', () => {
+  // Header without blinds or table currency, game type just "Holdem NL", a tournament code, and
+  // the blinds and ante written in every hand.
+  const hand = (code: string, sb: string, bb: string, ante: string, win: string) =>
+    gameXml({
+      code,
+      level: [sb, bb, ante],
+      players: [
+        { name: 'Hero', seat: 1, dealer: true, bet: String(Number(bb) * 3), chips: '1,500', win },
+        { name: 'Villain', seat: 4, bet: String(Number(bb) * 3), chips: '1,500', win: '0' },
+      ],
+      rounds: [
+        round(0, act(1, 'Hero', sb, 1), act(2, 'Villain', bb, 2)),
+        round(
+          1,
+          act(3, 'Hero', String(Number(bb) * 3), 23),
+          act(4, 'Villain', String(Number(bb) * 2), 3),
+        ),
+      ],
+    });
+  const file = sessionXml({
+    gametype: 'Holdem NL',
+    tournament: { code: '8800001', name: 'Daily Turbo' },
+    games: [hand('7200001', '10', '20', '0', '120'), hand('7200002', '25', '50', '5', '300')],
+  });
+  it('is a tournament in chips with no warnings, named after the tournament', () => {
+    const r = parse(file);
+    expect(r.warnings).toEqual([]);
+    expect(r.sessions[0]).toMatchObject({ type: 'tournament', table: 'Daily Turbo' });
+    expect(r.sessions[0]?.stakes).toMatchObject({ sb: 10, bb: 20, ante: 0, unit: 'chips' });
+  });
+  it('reads each hand level from the hand, and thousands separators in stacks', () => {
+    const r = parse(file);
+    expect(r.hands.map((h) => h.bigBlind)).toEqual([20, 50]);
+    expect(r.hands[0]?.players[0]?.startStack).toBe(1500);
+    expect(r.hands[1]?.heroNetBB).toBeCloseTo(3); // +150 chips at a 50 big blind
+  });
+});
+
 describe('P7b: a villain shows only one card', () => {
   it('keeps it as a known card, with no warning and no complete hand', () => {
     const g = gameXml({

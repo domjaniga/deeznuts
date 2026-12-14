@@ -33,6 +33,8 @@ export function gameXml(opts: {
   start?: string;
   players: PlayerSpec[];
   rounds: string[];
+  /** Tournament hands state their own level: small blind, big blind, ante. */
+  level?: [string, string, string];
 }): string {
   const players = opts.players
     .map((p) => {
@@ -43,6 +45,9 @@ export function gameXml(opts: {
     .join('');
   return (
     `<game gamecode="${opts.code}"><general><startdate>${opts.start ?? '2026-01-01 12:00:00'}</startdate>` +
+    (opts.level
+      ? `<smallblind>${opts.level[0]}</smallblind><bigblind>${opts.level[1]}</bigblind><ante>${opts.level[2]}</ante>`
+      : '') +
     `<players>${players}</players></general>${opts.rounds.join('')}</game>`
   );
 }
@@ -56,6 +61,8 @@ export function sessionXml(opts: {
   nickname?: string;
   tablesize?: number;
   currency?: string;
+  /** A tournament file: no table blinds or currency in the header, a tournament code instead. */
+  tournament?: { code: string; name: string };
   games: string[];
 }): string {
   return (
@@ -64,10 +71,16 @@ export function sessionXml(opts: {
     `<client_version>1.0</client_version><mode>real</mode>` +
     `<gametype>${opts.gametype ?? 'Holdem NL €0.05/€0.10'}</gametype>` +
     `<tablename>${opts.table ?? 'Testville, 1'}</tablename>` +
-    `<tablecurrency>${opts.currency ?? 'EUR'}</tablecurrency>` +
-    `<smallblind>${opts.sb ?? '€0.05'}</smallblind><bigblind>${opts.bb ?? '€0.10'}</bigblind>` +
+    (opts.tournament
+      ? `<tournamentcurrency>${opts.currency ?? 'EUR'}</tournamentcurrency>`
+      : `<tablecurrency>${opts.currency ?? 'EUR'}</tablecurrency>` +
+        `<smallblind>${opts.sb ?? '€0.05'}</smallblind><bigblind>${opts.bb ?? '€0.10'}</bigblind>`) +
     `<duration>00:11:23</duration><gamecount>${opts.games.length}</gamecount>` +
     `<startdate>2026-01-01 12:00:00</startdate><nickname>${opts.nickname ?? 'Hero'}</nickname>` +
-    `<tablesize>${opts.tablesize ?? 6}</tablesize></general>${opts.games.join('')}</session>`
+    `<tablesize>${opts.tablesize ?? 6}</tablesize>` +
+    (opts.tournament
+      ? `<tournamentcode>${opts.tournament.code}</tournamentcode><tournamentname>${opts.tournament.name}</tournamentname>`
+      : '') +
+    `</general>${opts.games.join('')}</session>`
   );
 }

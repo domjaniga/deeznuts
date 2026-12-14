@@ -34,7 +34,8 @@ interface Context {
 }
 
 function sessionType(raw: RawSession): SessionType {
-  return TOURNAMENT_RE.test(raw.gametype) ? 'tournament' : 'cash';
+  // Real tournament files carry a tournament code and put the blinds in each hand, not the header.
+  return raw.tournamentCode !== '' || TOURNAMENT_RE.test(raw.gametype) ? 'tournament' : 'cash';
 }
 
 function pickHero(raw: RawSession, settings: ParseSettings): string | undefined {
@@ -96,12 +97,19 @@ function buildHand(
   const converted = convertRounds(game.rounds, { parseAmount: ctx.parseAmount, startStacks });
   warnings.push(...converted.warnings);
 
-  // Tournament blinds rise during the session (the file's header only has the first level), so read
-  // this hand's big blind from what was posted. Cash keeps the session's. A short all-in big blind
-  // cannot lower it because the largest post wins; tournaments have no dead-blind joins.
+  // Tournament blinds rise during the session. The file states each hand's level; failing that,
+  // fall back to what was posted (the largest post, since a short all-in big blind is smaller).
+  // Cash keeps the session's.
   const posted = converted.actions.filter((a) => a.type === 'postBB').map((a) => a.amount);
+  const stated = game.bigBlind !== '' ? ctx.parseAmount(game.bigBlind) : 0;
   const bigBlind =
-    ctx.unit === 'chips' && posted.length > 0 ? Math.max(...posted) : sessionBigBlind;
+    ctx.unit !== 'chips'
+      ? sessionBigBlind
+      : stated > 0
+        ? stated
+        : posted.length > 0
+          ? Math.max(...posted)
+          : sessionBigBlind;
 
   // A player who joins posts a big blind plus a dead small blind in one action (e.g. 6 on a 2/4
   // game). The part above the big blind is dead money: in the pot, never returned.
@@ -199,7 +207,13 @@ export const fortunaAdapter: FormatAdapter = {
 
     const sessionId = makeId(SITE, raw.sessionCode);
     const warnings: ParseWarning[] = [];
-    const bigBlind = parseAmount(raw.bigBlind);
+    // Tournament files have no blinds in the header; the first hand's level stands in for the session.
+    const first = raw.games[0];
+    const blind = (header: string, perHand: string | undefined): number => {
+      const text = header !== '' ? header : (perHand ?? '');
+      return text === '' ? 0 : parseAmount(text);
+    };
+    const bigBlind = blind(raw.bigBlind, first?.bigBlind);
     const hero = pickHero(raw, settings);
     if (hero === undefined) {
       warnings.push({
@@ -211,13 +225,13 @@ export const fortunaAdapter: FormatAdapter = {
       id: sessionId,
       site: SITE,
       format: 'fortuna-xml',
-      table: raw.tableName,
+      table: raw.tournamentName !== '' ? raw.tournamentName : raw.tableName,
       game: 'NLHE',
       maxSeats: raw.tableSize ?? 10,
       stakes: {
-        sb: parseAmount(raw.smallBlind),
+        sb: blind(raw.smallBlind, first?.smallBlind),
         bb: bigBlind,
-        ante: 0,
+        ante: blind('', first?.ante),
         unit,
         ...(raw.currency !== '' ? { currency: raw.currency } : {}),
       },
