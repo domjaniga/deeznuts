@@ -35,6 +35,27 @@ export function equity(
   board: readonly Card[],
   options: EquityOptions = {},
 ): EquityResult {
+  const run = equitySteps(hero, villain, board, options);
+  for (;;) {
+    const next = run.next();
+    if (next.done) return next.value;
+  }
+}
+
+/** How many run-outs are counted between two pauses of {@link equitySteps}. */
+const SLICE = 4000;
+
+/**
+ * The same calculation as {@link equity}, as a generator that pauses about every few thousand
+ * run-outs and yields how far it is (0 to 1). A caller can await between steps to report progress,
+ * to let a cancel message in, or simply stop calling it. Same inputs and seed, same result.
+ */
+export function* equitySteps(
+  hero: readonly Combo[],
+  villain: readonly Combo[],
+  board: readonly Card[],
+  options: EquityOptions = {},
+): Generator<number, EquityResult, undefined> {
   const pairs: [Combo, Combo][] = [];
   for (const h of hero)
     for (const v of villain) {
@@ -54,7 +75,9 @@ export function equity(
   let win = 0;
   let tie = 0;
   let lose = 0;
+  let sinceYield = 0;
   const settle = (h: Combo, v: Combo, extra: readonly Card[]): void => {
+    sinceYield++;
     const hs = evaluate([h[0], h[1], ...board, ...extra]).score;
     const vs = evaluate([v[0], v[1], ...board, ...extra]).score;
     if (hs > vs) win++;
@@ -64,7 +87,8 @@ export function equity(
 
   const exact = pairs.length * perPair <= maxExact;
   if (exact) {
-    for (const [h, v] of pairs) {
+    for (let pi = 0; pi < pairs.length; pi++) {
+      const [h, v] = pairs[pi] as [Combo, Combo];
       const used = new Set([id(h[0]), id(h[1]), id(v[0]), id(v[1])]);
       const deck = deckAll.filter((c) => !used.has(id(c)));
       const pick: Card[] = [];
@@ -77,6 +101,10 @@ export function equity(
         }
       };
       go(0);
+      if (sinceYield >= SLICE) {
+        sinceYield = 0;
+        yield (pi + 1) / pairs.length;
+      }
     }
   } else {
     const rng = options.rng ?? Math.random;
@@ -92,6 +120,10 @@ export function equity(
         pick.push(c);
       }
       settle(h, v, pick);
+      if (sinceYield >= SLICE) {
+        sinceYield = 0;
+        yield (n + 1) / samples;
+      }
     }
   }
   const total = win + tie + lose;

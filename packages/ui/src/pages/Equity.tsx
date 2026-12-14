@@ -1,7 +1,16 @@
-import { useState } from 'react';
-import { equity, expandRange, needEquity, parseCard, potOddsVerdict, type Card } from '@felt/core';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CancelledError,
+  expandRange,
+  needEquity,
+  parseCard,
+  potOddsVerdict,
+  type Card,
+  type EquityJob,
+} from '@felt/core';
 import { useServices } from '../app/services';
 import { currentPath } from '../app/router';
+import { equityClient } from '../app/equityClient';
 
 const PRESETS: Record<string, string> = {
   'Any hand': 'random',
@@ -49,6 +58,9 @@ export function Equity() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<Outcome | undefined>();
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const job = useRef<EquityJob | undefined>(undefined);
+  useEffect(() => () => job.current?.cancel(), []);
 
   const calculate = (): void => {
     setError('');
@@ -67,14 +79,19 @@ export function Equity() {
           'The opponent range has no hands left once your cards and the board are removed.',
         );
       setBusy(true);
-      setTimeout(() => {
-        try {
-          const r = equity(
-            [[mine[0] as Card, mine[1] as Card]],
-            villain,
-            b,
-            random ? { rng: random } : {},
-          );
+      setProgress(0);
+      const running = equityClient.run(
+        {
+          hero: [[mine[0] as Card, mine[1] as Card]],
+          villain,
+          board: b,
+          ...(random ? { seed: Math.floor(random() * 2 ** 31) } : {}),
+        },
+        setProgress,
+      );
+      job.current = running;
+      running.promise
+        .then((r) => {
           const potBB = Number(pot);
           const callBB = Number(call);
           const price =
@@ -82,12 +99,14 @@ export function Equity() {
               ? `You need ${(needEquity({ pot: potBB, toCall: callBB }) * 100).toFixed(1)}% to break even: ${potOddsVerdict(r.equity, { pot: potBB, toCall: callBB })}.`
               : undefined;
           setResult({ equity: r.equity, win: r.win, tie: r.tie, exact: r.exact, price });
-        } catch (e) {
-          setError(e instanceof Error ? e.message : String(e));
-        } finally {
+        })
+        .catch((e: unknown) => {
+          if (!(e instanceof CancelledError)) setError(e instanceof Error ? e.message : String(e));
+        })
+        .finally(() => {
+          if (job.current === running) job.current = undefined;
           setBusy(false);
-        }
-      }, 0);
+        });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -133,6 +152,14 @@ export function Equity() {
         <button type="button" onClick={calculate} disabled={busy}>
           Calculate
         </button>
+        {busy && (
+          <>
+            <progress aria-label="Calculating" max={1} value={progress} />
+            <button type="button" onClick={() => job.current?.cancel()}>
+              Cancel
+            </button>
+          </>
+        )}
       </div>
       {error && (
         <p role="alert" className="notice">

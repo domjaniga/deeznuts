@@ -31,6 +31,8 @@ export * from './study/queue';
 export * from './engine/ranges';
 export * from './engine/equity';
 export * from './engine/spot';
+export * from './engine/worker';
+export * from './engine/client';
 export * from './analysis/potOdds';
 export * from './analysis/villainRange';
 export * from './analysis/review';
