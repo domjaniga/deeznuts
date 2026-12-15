@@ -1,3 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# CI refuses to install when a dependency has an unapproved install script.
+allowBuilds:
+  esbuild: true
