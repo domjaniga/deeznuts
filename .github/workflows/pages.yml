@@ -17,11 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,11 +28,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Tests are not run here (the private fixtures are not in the repo); every commit already
-      # passed `pnpm run check` locally. This job only builds and publishes.
+      # passed `pnpm run check` locally. This job only builds.
       - run: pnpm --filter @felt/web build
+      - name: Check the build has the files Pages needs
+        run: test -f apps/web/dist/index.html && ls -la apps/web/dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
