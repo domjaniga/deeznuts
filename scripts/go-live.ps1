@@ -19,7 +19,7 @@ Set-Location (Join-Path $PSScriptRoot '..')
 $access = 'node scripts/access.mjs'
 
 if ((git branch --show-current) -ne 'main') { git switch main; if ($LASTEXITCODE) { throw 'Could not switch to main.' } }
-if (git status --porcelain) { throw 'You have uncommitted changes. Commit or stash them first.' }
+if (git status --porcelain -- . ':!apps/web/public/access.json') { throw 'You have uncommitted changes. Commit or stash them first.' }
 
 $firstTime = -not (Test-Path (Join-Path $Dir 'keys.json'))
 if ($firstTime) { node scripts/access.mjs keygen --dir $Dir }
