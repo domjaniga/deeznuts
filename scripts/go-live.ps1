@@ -5,12 +5,13 @@
     powershell -File scripts/go-live.ps1 -Friends "Alex,Sam"
 
   Run it again later with new names to add more people; it never replaces your key.
-  -NoPush  do everything except push.   -Days 30  how long a friend's code lasts (0 = never).
+  -Admin  also make a new admin code for you (always done the first time).   -NoPush  do everything except push.   -Days 30  how long a friend's code lasts (0 = never).
 #>
 param(
   [string[]]$Friends = @(),
   [int]$Days = 30,
   [string]$Dir = (Join-Path $HOME '.deeznuts-access'),
+  [switch]$Admin,
   [switch]$NoPush
 )
 $ErrorActionPreference = 'Stop'
@@ -30,12 +31,13 @@ function Get-Code([string]$name, [string]$role, [int]$days) {
 }
 
 $codes = [ordered]@{}
-if ($firstTime) { $codes['YOU (admin, never expires)'] = Get-Code 'Owner' 'admin' 0 }
+if ($firstTime -or $Admin) { $codes['YOU (admin, never expires)'] = Get-Code 'Owner' 'admin' 0 }
 # `powershell -File` hands over "Alex","Sam" as one string, so split on commas too.
 foreach ($f in ($Friends -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) { $codes[$f] = Get-Code $f 'tester' $Days }
 
 git add apps/web/public/access.json
 git commit -m "chore: publish early access config" | Out-Null
+if ($LASTEXITCODE) { throw "Commit failed (see the check output above). Nothing was pushed; fix it and run again with -Admin to get new codes." }
 if (-not $NoPush) { git push origin main; if ($LASTEXITCODE) { throw 'Push failed.' } }
 
 Write-Host ''

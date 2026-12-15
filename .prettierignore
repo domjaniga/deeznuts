@@ -6,3 +6,4 @@ pnpm-lock.yaml
 docs/plan
 reference
 tests/fixtures
+apps/web/public/access.json
