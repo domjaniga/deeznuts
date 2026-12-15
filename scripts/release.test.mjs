@@ -16,6 +16,8 @@ function site() {
   writeFileSync(join(root, 'index.html'), '<!doctype html><title>x</title>');
   writeFileSync(join(root, 'assets', 'a.js'), 'export {}');
   writeFileSync(join(root, 'assets', 'a.css'), 'a{}');
+  mkdirSync(join(root, 'sub'));
+  writeFileSync(join(root, 'sub', 'index.html'), '<!doctype html><title>sub</title>');
   writeFileSync(join(base, 'secret.txt'), 'nope');
   return { base, root };
 }
@@ -62,6 +64,7 @@ test('REL1: serves files with the right type, 404s for missing files and escapes
     assert.match(index.headers.get('content-type'), /text\/html/);
     assert.match((await get('/assets/a.js')).headers.get('content-type'), /javascript/);
     assert.match((await get('/assets/a.css')).headers.get('content-type'), /text\/css/);
+    assert.match(await (await get('/sub/')).text(), /<title>sub<\/title>/);
     assert.equal((await get('/nothing.js')).status, 404);
     // Windows' own HTTP stack may refuse these first (403); either way the file is not served.
     for (const p of ['/..%2fsecret.txt', '/assets/..%5c..%5csecret.txt', '/../secret.txt']) {

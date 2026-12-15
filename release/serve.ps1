@@ -49,6 +49,8 @@ try {
       $path = [System.Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
       if ($path -eq '/') { $path = '/index.html' }
       $candidate = [System.IO.Path]::GetFullPath((Join-Path $rootPath $path.TrimStart('/').Replace('/', '\')))
+      # A folder address serves that folder's index.html, like a normal web host.
+      if ((Test-Path -LiteralPath $candidate -PathType Container)) { $candidate = Join-Path $candidate 'index.html' }
       # Never serve anything outside the app folder.
       $inside = $candidate.StartsWith($rootPath + '\', [System.StringComparison]::OrdinalIgnoreCase)
       if (-not $inside -or -not (Test-Path -LiteralPath $candidate -PathType Leaf)) { $res.StatusCode = 404; continue }

@@ -21,6 +21,14 @@ Your hands stay in the browser on your computer. To publish a new release:
 `git tag v0.1.0 && git push origin v0.1.0`. The `release` workflow builds the zip and attaches it.
 To build one locally: `node scripts/make-release.mjs --version v0.1.0` (writes `release-out/`).
 
+## Hosting on GitHub Pages
+
+The `pages` workflow publishes the web app whenever `main` changes. One-time setup: in the repo,
+**Settings, Pages, Build and deployment, Source: GitHub Actions**. The site appears at
+`https://<user>.github.io/<repo>/`. Your hands and notes stay in each visitor's own browser; the
+site holds only the app. Note that a Pages site is public to anyone with the link, even when the
+repo is private (unless your GitHub plan restricts Pages access), so the app code is visible too.
+
 ## Requirements
 
 - Node.js >= 22 (LTS)
