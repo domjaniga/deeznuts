@@ -43,3 +43,4 @@ export * from './analysis/leakRates';
 export * from './analysis/statBands';
 export * from './analysis/allinEV';
 export * from './study/quiz/index';
+export * from './analysis/gamePlan';

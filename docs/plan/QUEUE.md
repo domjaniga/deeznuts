@@ -68,3 +68,5 @@ Do not edit a line while the runner is going. To skip a task, tick it by hand; t
 - [x] M21.2
 - [x] M21.3
 - [x] M21.4
+- [x] M22.1
+- [x] M22.2
