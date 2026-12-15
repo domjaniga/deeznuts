@@ -25,6 +25,12 @@ Each test ID below belongs to a task in `STUDY_APP_PLAN.md` section 9. Section 1
 | T4 | Anonymiser on the fixture files | No original opponent name left in any fixture; hero name kept; the same name gets the same alias in every file; per-file totals (1.3) unchanged |
 | REL1 | Release server | `serve.ps1` serves files with the right content type, 404s for a missing file and for `../` escapes, and only on localhost |
 | REL2 | Release zip | `make-release.mjs` produces a zip holding `app/index.html`, `serve.ps1`, `start-deeznuts.cmd` and `README.txt`, named with the version |
+| AC1 | Code round trip | A signed code verifies and returns its name, id, role and expiry; a code signed with another key, an edited payload and a malformed string are all refused with a reason |
+| AC2 | Expiry and revocation | An expired code is refused; a revoked id is refused; no expiry means it never expires |
+| AC3 | Gate | With a public key configured the app shows the code screen, a good code opens it and is remembered after a reload, a bad code shows a message and stays locked; with no key configured there is no gate |
+| AC4 | Revocation reaches users | A remembered code whose id appears in a newly loaded revoked list is locked out at the next start |
+| AC5 | Owner tool | keygen then issue gives a code the app accepts; revoke adds the id to the list; the private key file is never inside the app folder |
+| AC6 | Admin page | Only a signed-in admin sees it; loading the private key lets it issue a code that verifies; revoking updates the downloadable access.json |
 | T5 | `npm run build` + preview with the network off | App loads and works offline |
 
 ---
@@ -681,6 +687,10 @@ Tasks are defined in `STUDY_APP_PLAN.md` section 9. Write a task's tests first; 
 | M0.4 Fixtures + anonymiser | T4 | fixture |
 | M0.5 Offline build | T5 | e2e |
 | MD.0 Portable Windows release | REL1, REL2 | unit |
+| M21.1 Alpha codes | AC1, AC2 | unit |
+| M21.2 Access gate | AC3, AC4 | unit, component |
+| M21.3 Owner tool | AC5 | unit |
+| M21.4 Admin page | AC6 | component |
 | M1.0 Data model + adapter interface | G1, G2 | unit |
 | M1.1 Money | P8, P13 | unit |
 | M1.2 Cards | P14 | unit |

@@ -937,6 +937,16 @@ M2.5 + M16 ────────► M20 (playbook, reading list, backup, hand
 | M20.3 | `store/backup.ts`, Settings → Backup | Scheduled and on-close backups to a chosen folder, keep last N, optional password encryption, restore, status; never includes the API key. | BK1–BK4 |
 | M20.4 | `share/handPack.ts`, `share/standaloneQuiz.ts` | Anonymised hand pack export with questions; import in the app; single-file HTML quiz page; answers file; side-by-side compare. | HP1–HP4 |
 
+### 9.23b M21: Early access with alpha codes (size S)
+Goal: a few invited testers can use a hosted copy, and the owner can add and remove them. **No private poker data ever reaches a server**: hands, notes and stats stay in each person's browser. Access is a signed alpha code checked in the browser; this is a soft gate (the code of the app is readable), enough to invite and revoke early testers, not a security boundary for secrets. Everything sits behind an `AccessProvider` interface so a real database and login can replace it later without touching the pages.
+
+| Task | Files | What to do | Tests |
+|---|---|---|---|
+| M21.1 | `platform/src/access/codes.ts` | Alpha codes: `DN1.<payload>.<signature>` (name, id, role tester or admin, optional expiry), ECDSA P-256 sign and verify with WebCrypto, a revoked-ids list. | AC1, AC2 |
+| M21.2 | `platform/src/access/provider.ts`, `ui/pages/AccessGate.tsx`, `apps/web/public/access.json` | `AccessProvider` interface and the code-based provider; a gate that asks for a code when `access.json` holds a public key, remembers a valid code, re-checks revocations when online, and is off when no key is configured. | AC3, AC4 |
+| M21.3 | `scripts/access.mjs` | Owner tool: `keygen`, `issue --name --days --role`, `revoke`, `list`; the private key stays in a gitignored file. | AC5 |
+| M21.4 | `ui/pages/Admin.tsx` | Admin page for admin codes: load the private key file (kept in memory only), issue codes, see issued and revoked codes, download the updated `access.json`. | AC6 |
+
 ### 9.24 UI/UX, help and documentation tasks
 These run **alongside** the milestones above. The foundation is built early (right after the app shell M2.8), and every later task follows it.
 
