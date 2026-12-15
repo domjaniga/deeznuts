@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Admin } from '../pages/Admin';
 import { Charts } from '../pages/Charts';
 import { Equity } from '../pages/Equity';
+import { GamePlan } from '../pages/GamePlan';
 import { Home } from '../pages/Home';
 import { Notes } from '../pages/Notes';
 import { Ranges } from '../pages/Ranges';
@@ -34,6 +35,7 @@ export interface RouteDef {
  */
 export const appRoutes: RouteDef[] = [
   { path: '/', title: 'Home', group: 'Review', render: () => <Home /> },
+  { path: '/plan', title: 'Game plan', group: 'Review', render: () => <GamePlan /> },
   { path: '/sessions', title: 'Sessions', group: 'Review', render: () => <Sessions /> },
   {
     path: '/sessions/:id',
