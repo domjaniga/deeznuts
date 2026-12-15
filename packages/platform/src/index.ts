@@ -14,3 +14,4 @@ export * from './web/webFileSystem';
 export { MemoryFileSystem } from './memory/memoryFileSystem';
 export * from './store/flags';
 export * from './access/codes';
+export * from './access/provider';

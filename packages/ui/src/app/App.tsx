@@ -1,3 +1,4 @@
+import { AccessGate } from './AccessGate';
 import { Shell } from './Shell';
 import { ServicesProvider, type Services } from './services';
 import { AppStateProvider } from './state';
@@ -12,9 +13,11 @@ export function App({
 }) {
   return (
     <ServicesProvider services={services}>
-      <AppStateProvider>
-        <Shell routes={routes} />
-      </AppStateProvider>
+      <AccessGate provider={services.access}>
+        <AppStateProvider>
+          <Shell routes={routes} />
+        </AppStateProvider>
+      </AccessGate>
     </ServicesProvider>
   );
 }

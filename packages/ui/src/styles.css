@@ -950,3 +950,17 @@ th {
 .range-cell[aria-pressed='true'] {
   background-color: var(--accent);
 }
+
+.gate {
+  max-width: 34rem;
+  margin: 12vh auto;
+  padding: 0 1rem;
+}
+.gate-note {
+  padding: 2rem;
+}
+.signed-in {
+  margin: 1rem 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

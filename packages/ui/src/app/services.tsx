@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { Capabilities, FileSystem, Storage } from '@felt/platform';
+import type { AccessProvider, Capabilities, FileSystem, Storage } from '@felt/platform';
 
 /** Everything the pages need from the outside world; the web app, desktop app and tests each supply their own. */
 export interface Services {
@@ -8,6 +8,8 @@ export interface Services {
   capabilities: Capabilities;
   /** Random source for drills; tests pass a seeded one. */
   random?: () => number;
+  /** Who may use the app. Absent means anyone (local use, development). */
+  access?: AccessProvider;
   /** The clock; tests pass a fixed one. */
   now?: () => Date;
 }

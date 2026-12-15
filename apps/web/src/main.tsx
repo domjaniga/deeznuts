@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { openDexieStorage, webCapabilities, WebFileSystem } from '@felt/platform';
+import { createWebAccess, openDexieStorage, webCapabilities, WebFileSystem } from '@felt/platform';
 import { App } from '@felt/ui';
 import '@felt/ui/styles.css';
 
@@ -18,6 +18,7 @@ openDexieStorage('felt-lab').then(
             storage,
             fileSystem: new WebFileSystem(),
             capabilities: webCapabilities(window),
+            access: createWebAccess(),
           }}
         />
       </StrictMode>,

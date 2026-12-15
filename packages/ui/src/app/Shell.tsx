@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Link, matchPath, usePath } from './router';
+import { useAccess } from './AccessGate';
 import { useAppState } from './state';
 import { GROUPS, type RouteDef } from './routes';
 
 export function Shell({ routes }: { routes: readonly RouteDef[] }) {
   const path = usePath();
   const { settings, updateSettings } = useAppState();
+  const access = useAccess();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   // After a page change, move focus to the content so keyboard and screen-reader users start at the top.
@@ -64,6 +66,14 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
             ))}
           </div>
         ))}
+        {access.user && (
+          <div className="signed-in">
+            <span>Signed in as {access.user.name}</span>{' '}
+            <button type="button" onClick={access.signOut}>
+              Sign out
+            </button>
+          </div>
+        )}
       </nav>
       <main className="content" id="main" tabIndex={-1} ref={main}>
         {match?.params ? (
