@@ -1,0 +1,13 @@
+{
+  "publicKey": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "ynM8HA0MP20jXV8rxheQ03EYa8p9sP0rh67FBZvQ6fg",
+    "y": "LAsxKi6ZM403s6-rNBVW3AAhulCjZjwAkr1cKr_E84Q",
+    "crv": "P-256"
+  },
+  "revoked": []
+}
