@@ -656,6 +656,7 @@ th,
 }
 .brand-star {
   color: var(--accent);
+  display: inline-flex;
 }
 .nav-heading {
   letter-spacing: 0.12em;

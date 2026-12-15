@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Logo } from '../components/Logo';
 import { Link, matchPath, usePath } from './router';
 import { useAccess } from './AccessGate';
 import { useAppState } from './state';
@@ -40,8 +41,8 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
       </a>
       <nav aria-label="Main" className="sidebar">
         <div className="brand" translate="no">
-          <span className="brand-star" aria-hidden="true">
-            ★
+          <span className="brand-star">
+            <Logo />
           </span>
           DeezNuts
         </div>
