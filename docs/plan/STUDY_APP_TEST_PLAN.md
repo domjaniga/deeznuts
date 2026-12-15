@@ -31,6 +31,9 @@ Each test ID below belongs to a task in `STUDY_APP_PLAN.md` section 9. Section 1
 | AC4 | Revocation reaches users | A remembered code whose id appears in a newly loaded revoked list is locked out at the next start |
 | AC5 | Owner tool | keygen then issue gives a code the app accepts; revoke adds the id to the list; the private key file is never inside the app folder |
 | AC6 | Admin page | Only a signed-in admin sees it; loading the private key lets it issue a code that verifies; revoking updates the downloadable access.json |
+| GP1 | Game plan ranking | A frequent severe leak outranks a rare mild one; at most three priorities; a rule with fewer than 3 flags and a stat with fewer than 30 chances never appear; the "big pot" info rule never appears; an out-of-band stat gets a tip matching its direction |
+| GP2 | Game plan edge cases | No hands gives an empty plan with no priorities; under 100 hands adds a small-sample caution; tournament and cash get different reminders |
+| GP3 | Game plan page | Shows the priorities from imported fixtures with their evidence, an empty-state message with no data, and the copy button puts the plan as text on the clipboard |
 | T5 | `npm run build` + preview with the network off | App loads and works offline |
 
 ---
@@ -688,6 +691,8 @@ Tasks are defined in `STUDY_APP_PLAN.md` section 9. Write a task's tests first; 
 | M0.5 Offline build | T5 | e2e |
 | MD.0 Portable Windows release | REL1, REL2 | unit |
 | M21.1 Alpha codes | AC1, AC2 | unit |
+| M22.1 Game plan logic | GP1, GP2 | unit |
+| M22.2 Game plan page | GP3 | component |
 | M21.2 Access gate | AC3, AC4 | unit, component |
 | M21.3 Owner tool | AC5 | unit |
 | M21.4 Admin page | AC6 | component |

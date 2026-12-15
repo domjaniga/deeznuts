@@ -947,6 +947,14 @@ Goal: a few invited testers can use a hosted copy, and the owner can add and rem
 | M21.3 | `scripts/access.mjs` | Owner tool: `keygen`, `issue --name --days --role`, `revoke`, `list`; the private key stays in a gitignored file. | AC5 |
 | M21.4 | `ui/pages/Admin.tsx` | Admin page for admin codes: load the private key file (kept in memory only), issue codes, see issued and revoked codes, download the updated `access.json`. | AC6 |
 
+### 9.23c M22: Game plan, a pre-session briefing (size S)
+Goal: before you sit down, one page that turns your own imported hands into the few things worth fixing today. Rule-based, no AI key needed, works on finished hands only.
+
+| Task | Files | What to do | Tests |
+|---|---|---|---|
+| M22.1 | `analysis/gamePlan.ts` | Rank leak flags (rate per 100 hands times the rule's severity) and out-of-band stats into at most three priorities, each with the evidence, a plain-words fix and a link to the hands. Needs at least 3 flags or 30 chances. Small-sample caution under 100 hands. Short reminders for cash or tournament. | GP1, GP2 |
+| M22.2 | `ui/pages/GamePlan.tsx`, route `/plan` under Review | The page for the current game type, with a copy-as-text button, a link to the study queue and the stats. | GP3 |
+
 ### 9.24 UI/UX, help and documentation tasks
 These run **alongside** the milestones above. The foundation is built early (right after the app shell M2.8), and every later task follows it.
 
