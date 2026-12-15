@@ -29,6 +29,25 @@ The `pages` workflow publishes the web app whenever `main` changes. One-time set
 site holds only the app. Note that a Pages site is public to anyone with the link, even when the
 repo is private (unless your GitHub plan restricts Pages access), so the app code is visible too.
 
+## Early access codes (invite testers)
+
+The hosted copy can ask for an alpha code. Nothing is sent to a server: a code is signed with your
+private key and the app only holds the public key, so anyone can check a code but only you can make
+one. Hands and notes always stay in each tester's own browser.
+
+```
+node scripts/access.mjs keygen                       once; private key goes to .access/ (gitignored)
+node scripts/access.mjs issue --name "Alex" --days 30   prints the code to send to Alex
+node scripts/access.mjs issue --name "Me" --role admin  an admin code for yourself
+node scripts/access.mjs revoke --name "Alex"            withdraws it
+node scripts/access.mjs list
+```
+
+After `keygen`, `issue` or `revoke`, commit `apps/web/public/access.json` (public key and withdrawn ids
+only) so the site picks it up. Without that file the app is open, as in local use. This is a soft
+gate to invite and withdraw early testers, not protection for secrets. Back up `.access/keys.json`:
+if it is lost, all codes stop working and you start over.
+
 ## Requirements
 
 - Node.js >= 22 (LTS)
