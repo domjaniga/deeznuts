@@ -31,6 +31,10 @@ repo is private (unless your GitHub plan restricts Pages access), so the app cod
 
 ## Early access codes (invite testers)
 
+Fastest way: `powershell -File scripts/go-live.ps1 -Friends "Alex,Sam"` makes your key (kept in
+`~/.deeznuts-access`), an admin code for you, a 30-day code per friend, commits `access.json` and
+pushes `main`. Run it again later with new names to add people. The details below are what it does.
+
 The hosted copy can ask for an alpha code. Nothing is sent to a server: a code is signed with your
 private key and the app only holds the public key, so anyone can check a code but only you can make
 one. Hands and notes always stay in each tester's own browser.
