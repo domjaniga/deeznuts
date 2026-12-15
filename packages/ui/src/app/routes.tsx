@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Admin } from '../pages/Admin';
 import { Charts } from '../pages/Charts';
 import { Equity } from '../pages/Equity';
 import { Home } from '../pages/Home';
@@ -22,6 +23,8 @@ export interface RouteDef {
   title: string;
   /** Sidebar group; omit for pages reached only through links. */
   group?: Group;
+  /** Only shown to, and reachable by, a signed-in admin (early access, plan M21.4). */
+  adminOnly?: boolean;
   render(params: Record<string, string>): ReactNode;
 }
 
@@ -76,4 +79,5 @@ export const appRoutes: RouteDef[] = [
   { path: '/ranges', title: 'Ranges', group: 'Tools', render: () => <Ranges /> },
   { path: '/equity', title: 'Equity', group: 'Tools', render: () => <Equity /> },
   { path: '/settings', title: 'Settings', group: 'Settings', render: () => <Settings /> },
+  { path: '/admin', title: 'Admin', group: 'Settings', adminOnly: true, render: () => <Admin /> },
 ];

@@ -18,12 +18,13 @@ export function Shell({ routes }: { routes: readonly RouteDef[] }) {
     }
     main.current?.focus();
   }, [path.split('?')[0]]);
-  const match = routes
+  const visible = routes.filter((r) => !r.adminOnly || access.user?.role === 'admin');
+  const match = visible
     .map((r) => ({ route: r, params: matchPath(r.path, path) }))
     .find((m) => m.params !== null);
   const groups = GROUPS.map((g) => ({
     name: g,
-    routes: routes.filter((r) => r.group === g),
+    routes: visible.filter((r) => r.group === g),
   })).filter((g) => g.routes.length > 0);
   return (
     <div className="shell">

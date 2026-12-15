@@ -43,6 +43,10 @@ node scripts/access.mjs revoke --name "Alex"            withdraws it
 node scripts/access.mjs list
 ```
 
+If you are signed in with an admin code, an **Admin** page (Settings group) does the same in the
+browser: load `.access/keys.json` (kept only in that tab), issue and revoke codes, and copy the
+`access.json` to publish. It keeps ids already withdrawn on the live site.
+
 After `keygen`, `issue` or `revoke`, commit `apps/web/public/access.json` (public key and withdrawn ids
 only) so the site picks it up. Without that file the app is open, as in local use. This is a soft
 gate to invite and withdraw early testers, not protection for secrets. Back up `.access/keys.json`:
